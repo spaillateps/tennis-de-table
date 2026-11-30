@@ -529,7 +529,7 @@ function normSnap(s){
   s.sig=O(s.sig);Object.keys(s.sig).forEach(p=>{s.sig[p]=O(s.sig[p])});
   if(s.l4g&&typeof s.l4g=="object"){s.l4g.g=A(s.l4g.g).map(g=>({pl:A(g.pl),r:O(g.r)}))}else delete s.l4g;
   s.l5s=O(s.l5s);Object.keys(s.l5s).forEach(p=>{const o=s.l5s[p]=O(s.l5s[p]);o.r=O(o.r)});
-  if(s.l7&&typeof s.l7=="object"){const L=s.l7;L.g=A(L.g).map(g=>Object.assign({},g,{m:O(g.m),cd:O(g.cd),v:O(g.v),an:O(g.an),lk:O(g.lk)}));L.cm=+L.cm||0;if(L.ch&&typeof L.ch=="object")L.ch={id:+L.ch.id,start:+L.ch.start,dur:+L.ch.dur||150,k:+L.ch.k||0};else delete L.ch;L.left=O(L.left);["or","ar"].forEach(k=>{L.left[k]=A(L.left[k])});L.teams=O(L.teams);["or","ar"].forEach(k=>{L.teams[k]=A(L.teams[k]).map(t=>A(t))});L.mx=+L.mx||5}else delete s.l7;
+  if(s.l7&&typeof s.l7=="object"){const L=s.l7;L.g=A(L.g).map(g=>Object.assign({},g,{m:O(g.m),cd:O(g.cd),v:O(g.v),an:O(g.an),lk:O(g.lk)}));L.cm=+L.cm||0;L.dp=O(L.dp);if(L.ch&&typeof L.ch=="object")L.ch={id:+L.ch.id,start:+L.ch.start,dur:+L.ch.dur||150,k:+L.ch.k||0};else delete L.ch;L.left=O(L.left);["or","ar"].forEach(k=>{L.left[k]=A(L.left[k])});L.teams=O(L.teams);["or","ar"].forEach(k=>{L.teams[k]=A(L.teams[k]).map(t=>A(t))});L.mx=+L.mx||5}else delete s.l7;
   s.l3s=O(s.l3s);Object.keys(s.l3s).forEach(p=>{const o=s.l3s[p]=O(s.l3s[p]);o.r=O(o.r)});
   if(s.l3&&typeof s.l3=="object"){s.l3.g=A(s.l3.g).map(g=>({pl:A(g.pl),r:O(g.r)}))}else delete s.l3;
   s.mba=O(s.mba);Object.keys(s.mba).forEach(p=>{s.mba[p]=A(s.mba[p])});
@@ -631,7 +631,7 @@ function obsList(id){
   if(S.l7&&Array.isArray(S.l7.g))S.l7.g.forEach(g=>{
     if(!g.an)return;
     [[2,"a"],[2,"b"],[3,"a"],[3,"b"]].forEach(([k,x])=>{
-      if(g[L7M[k][x=="a"?1:2]]!=id)return;
+      if(g[l7Let(g,k)[x=="a"?0:1]]!=id)return;
       const s={};["cd","rv","pt","pt2","pf","pf2"].forEach(f=>{const v=g.an[k+"_"+x+"_"+f];if(v!=null&&v!=="")s[f]=v});
       if(Object.keys(s).length)out.push(s);
     });
@@ -1370,6 +1370,8 @@ function vL3(C){
 /* ===== Leçon 7 : Coupe Davis et coaching (championnat par groupes) ===== */
 const L7M=[[0,"A","C","Manche 1 · les numéros 1"],[1,"B","D","Manche 2 · les numéros 2"],[2,"A","C","Manche 3 · les numéros 1"],[3,"B","D","Manche 4 · les numéros 2"]];
 const L7CO={A:"B",B:"A",C:"D",D:"C"};
+function l7Dp(id){return !!(S.l7&&S.l7.dp&&S.l7.dp["p"+id])}
+function l7Let(g,k){let x=k%2==0?"A":"B",y=k%2==0?"C":"D";if(l7Dp(g[x]))x=L7CO[x];if(l7Dp(g[y]))y=L7CO[y];return [x,y]}
 const L7CARTES=[["🛡️","#1565c0","Capitaine Mur","Fais durer l’échange","« Renvoie tout et reste patient : c’est l’adversaire qui fera la faute. »"],["🎯","#c8102e","Laser Service","Soigne ton service","« Choisis ta zone avant de servir, puis vise-la. »"],["↔️","#2e7d32","Flash des Côtés","Joue sur les côtés","« Envoie la balle vite à gauche, puis à droite. »"],["👁️","#7b2d8e","Œil de Lynx","Vise son point faible","« J’ai repéré son côté faible : joue dessus ! »"],["💥","#e07b00","Smash Titan","Smashe la balle facile","« Dès que la balle est haute, attaque et finis le point ! »"]];
 function l7Pt(g,k,x){return +((g.m||{})[k+"_"+x])||0}
 function l7Res(g){let a=0,b=0,n=0,pa=0,pb=0;for(let k=0;k<4;k++){if(!((g.v||{})["v"+k]))continue;const x=l7Pt(g,k,"a"),y=l7Pt(g,k,"b");n++;pa+=x;pb+=y;if(x>y)a++;else if(y>x)b++}return {a:pa,b:pb,ma:a,mb:b,n,pa,pb,done:n==4}}
@@ -1396,7 +1398,8 @@ function l7Pair(order,played){
     for(let b=a+1;b<n;b++){if(used[b])continue;if(strict&&played.has(order[a]+"-"+order[b]))continue;used[b]=true;res.push([order[a],order[b]]);if(go(strict))return true;res.pop();used[b]=false}
     used[a]=false;return false};
   if(go(true))return res;used.fill(false);res.length=0;go(false);return res}
-function l7Fill(L){
+function l7Fill(L){}
+function l7Next(L){
   if(!L||!L.g||!L.teams)return;const mx=L.mx||5;
   ["or","ar"].forEach(gr=>{
     const nt=(L.teams[gr]||[]).length;if(nt<2)return;
@@ -1412,8 +1415,11 @@ function l7Fill(L){
 }
 function l7New(C){
   const R=C.rows.filter(r=>!ui.ab[r.id]).map(r=>r.id),n=l7Size(C),na=Math.floor((R.length-n)/4)*4,grp={or:R.slice(0,n),ar:R.slice(n,n+na)},teams={},left={or:[],ar:[]},g=[];
-  const L={d:today(),n,mx:5,cm:0,g,left,teams};
-  ["or","ar"].forEach(k=>{teams[k]=l7Pairs(grp[k]);const T=Math.floor(teams[k].length/2);for(let j=0;j<T;j++)g.push(l7Mk(L,k,0,j,2*j,2*j+1))});
+  const L={d:today(),n,mx:5,cm:0,g,left,teams,dp:{}};
+  R.forEach(id=>{if((ui.l7dp||{})["p"+id])L.dp["p"+id]=1});
+  const dpx=id=>!!L.dp["p"+id];
+  ["or","ar"].forEach(k=>{teams[k]=l7Pairs(grp[k]);
+    teams[k].forEach((t,i)=>{if(dpx(t[0])&&dpx(t[1])){const j=teams[k].findIndex((u,q)=>q!=i&&!dpx(u[0])&&!dpx(u[1]));if(j>=0){const tmp=t[1];t[1]=teams[k][j][1];teams[k][j][1]=tmp}}});const T=Math.floor(teams[k].length/2);for(let j=0;j<T;j++)g.push(l7Mk(L,k,0,j,2*j,2*j+1))});
   left.ar=R.slice(n+na);
   return L;
 }
@@ -1456,10 +1462,11 @@ function vL7(C){
   const op=!!ui.open.l7,L=S.l7,head=`<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="l7" aria-expanded="${op}">Leçon 7 · Coupe Davis et coaching ${op?"▲":"▼"}</button>`;
   if(!op)return head+"</div>";
   const pres=C.rows.filter(r=>!ui.ab[r.id]),N=pres.length,no=l7Size(C),na=Math.floor((N-no)/4)*4,sans=N-no-na;
-  const rules=`<details class="card"><summary><b>Règles en bref</b></summary><ul><li>Une rencontre : 2 équipes de 2 (A et B contre C et D) sur une table. A et C sont les numéros 1, B et D les numéros 2.</li><li><b>4 manches de 2 min 30</b> : manche 1 : A contre C ; manche 2 : B contre D ; manche 3 : A contre C ; manche 4 : B contre D. Chaque manche rapporte des points à son joueur.</li><li>À la fin des manches 1 et 2, le coach donne <b>1 seul conseil</b> à son joueur en touchant une carte pour la manche suivante de son joueur.</li><li>Score de la rencontre = <b>l’addition des points des 4 manches</b>. Au <b>classement</b> : victoire 3 points, égalité 1 point, défaite 0 ; à égalité, la différence de points départage.</li><li>Quand toutes les rencontres du tour sont finies, le classement est mis à jour et le tour suivant apparaît : 1er contre 2ème, 3ème contre 4ème…</li></ul><h3>Les 5 cartes conseil du coach</h3>${l7Deck(null)}</details>`;
+  const rules=`<details class="card"><summary><b>Règles en bref</b></summary><ul><li>Une rencontre : 2 équipes de 2 (A et B contre C et D) sur une table. A et C sont les numéros 1, B et D les numéros 2.</li><li><b>4 manches de 2 min 30</b> : manche 1 : A contre C ; manche 2 : B contre D ; manche 3 : A contre C ; manche 4 : B contre D. Chaque manche rapporte des points à son joueur.</li><li>Si un joueur est <b>dispensé</b>, son partenaire joue les 4 manches et le dispensé arbitre et le coache.</li><li>À la fin des manches 1 et 2, le coach donne <b>1 seul conseil</b> à son joueur en touchant une carte pour la manche suivante de son joueur.</li><li>Score de la rencontre = <b>l’addition des points des 4 manches</b>. Au <b>classement</b> : victoire 3 points, égalité 1 point, défaite 0 ; à égalité, la différence de points départage.</li><li>Quand toutes les rencontres du tour sont finies et les analyses faites, le prof affiche le tour suivant d’après le classement : 1er contre 2ème, 3ème contre 4ème…</li></ul><h3>Les 5 cartes conseil du coach</h3>${l7Deck(null)}</details>`;
   const adm=MODE.on||LINK?"":`<div class="card"><h2>Former les équipes</h2><p class="hint">Les équipes sont faites d’après le <b>classement des Défis</b> des élèves présents. Le <b>groupe Or</b> réunit les élèves classés de 1 à la médiane (ici le ${no}ème), le <b>groupe Argent</b> les suivants. Dans chaque groupe : le 1er joue avec le dernier du groupe, le 2ème avec l’avant-dernier, et ainsi de suite. Chaque groupe compte un nombre pair d’équipes (donc un nombre d’élèves multiple de 4), pour que toutes les équipes aient un adversaire à chaque tour. Le groupe Argent peut être plus grand. Les élèves en trop (les moins bien classés) sont signalés « sans équipe ».</p>
 <div style="display:flex;align-items:center;gap:8px;margin:8px 0"><span style="flex:1 1 auto"><b>Groupe Or : ${no} élève${no>1?"s":""}</b> (du 1er au ${no}ème) · <b>Argent : ${na}</b>${sans?` · sans équipe : ${sans}`:""}</span><button type="button" class="btn sec sm" data-a="l7n" data-v="-1" aria-label="4 élèves de moins dans le groupe Or" style="min-width:48px;min-height:48px;font-size:22px">−</button><button type="button" class="btn sec sm" data-a="l7n" data-v="1" aria-label="4 élèves de plus dans le groupe Or" style="min-width:48px;min-height:48px;font-size:22px">+</button></div>
 <p class="hint">Or : ${no/2} équipe${no>2?"s":""} · Argent : ${na/2} équipe${na>2?"s":""}. Par défaut le groupe Or est la moitié de la classe, arrondie au multiple de 4 inférieur ; ajustez-le avec − et + (de 4 en 4) si besoin.</p>
+<div style="margin:10px 0"><button type="button" class="btn sec${ui.open.l7dp?" on":""}" data-a="tog" data-v="l7dp" aria-expanded="${!!ui.open.l7dp}">Élèves dispensés (${pres.filter(r=>L&&L.dp?L.dp["p"+r.id]:(ui.l7dp||{})["p"+r.id]).length}) ${ui.open.l7dp?"▲":"▼"}</button>${ui.open.l7dp?`<p class="hint">Un élève dispensé arbitre et coache son partenaire, qui joue alors les 4 manches. Touche un nom pour le marquer comme dispensé.</p><div class="chips">${pres.map(r=>{const on=L&&L.dp?!!L.dp["p"+r.id]:!!(ui.l7dp||{})["p"+r.id];return `<button type="button" class="btn sec sm${on?" on":""}" data-a="l7dp" data-v="${r.id}" aria-pressed="${on}">${on?"🧑‍⚖️ ":""}${esc(r.name)}</button>`}).join("")}</div>`:""}</div>
 ${L&&L.g?`<div style="display:flex;align-items:center;gap:8px;margin:8px 0"><span style="flex:1 1 auto"><b>Rencontres par équipe : ${L.mx||5}</b></span><button type="button" class="btn sec sm" data-a="l7mx" data-v="-1" aria-label="Une rencontre de moins par équipe" style="min-width:48px;min-height:48px;font-size:22px">−</button><button type="button" class="btn sec sm" data-a="l7mx" data-v="1" aria-label="Une rencontre de plus par équipe" style="min-width:48px;min-height:48px;font-size:22px">+</button></div>`:""}<p><button class="btn${L?" sec":""}" data-a="l7gen"${L?' data-c="1"':""}>${L?"Refaire les équipes et le calendrier (efface les scores)":"Créer les équipes et le calendrier"}</button>${L?` <button class="btn sec" data-a="l7del" data-c="1">Supprimer la leçon 7</button>`:""}</p></div>`;
   const oldL=L&&(!L.teams||!L.teams.or||!Array.isArray(L.g)||L.g.some(g=>!g||!g.id));
   if(oldL)return head+'<div style="margin-top:6px"><div class="card"><p>Cette leçon 7 a été créée avec une ancienne version.'+(MODE.on||LINK?" Le prof doit la recréer.":" Refais les équipes ci-dessous.")+'</p></div>'+adm+"</div></div>";
@@ -1470,11 +1477,12 @@ ${L&&L.g?`<div style="display:flex;align-items:center;gap:8px;margin:8px 0"><spa
   const mineG=g=>pl!=null&&[g.A,g.B,g.C,g.D].includes(pl);
   const ord=(a,b)=>(mineG(b)-mineG(a))||a.rd-b.rd||(a.gr==b.gr?a.tb-b.tb:a.gr=="or"?-1:1);
   if(L.g.some(g=>!g.id||!L.teams.or))return head+'<div style="margin-top:6px"><div class="card"><p>Cette leçon 7 a été créée avec une ancienne version.'+(MODE.on||LINK?" Le prof doit la recréer.":"")+'</p></div>'+adm+"</div></div>";
-  const mnR={};L.g.forEach(g=>{if(!l7Res(g).done&&(mnR[g.gr]==null||g.rd<mnR[g.gr]))mnR[g.gr]=g.rd});
-  const todo=L.g.filter(g=>!l7Res(g).done&&g.rd==mnR[g.gr]).sort(ord);
+  const mxR={};L.g.forEach(g=>{if(mxR[g.gr]==null||g.rd>mxR[g.gr])mxR[g.gr]=g.rd});
+  const todo=L.g.filter(g=>g.rd==mxR[g.gr]).sort(ord);
   const own=pl==null?null:(todo.find(mineG)||{}).id||null;
+  const cur=todo,allDone=cur.length>0&&cur.every(g=>l7Res(g).done),lastR=cur.length?Math.max(...cur.map(g=>g.rd)):0,canNext=allDone&&lastR+1<(L.mx||5);
   const opened=ui.l7o!=null?ui.l7o:own;
-  const wait=pl!=null&&!own&&L.g.some(mineG)?`<div class="card" style="border:3px solid #c8102e"><h2>En attente du tour suivant</h2><p>${L.g.filter(g=>mineG(g)&&l7Res(g).done).length>=(L.mx||5)?"Tu as joué toutes tes rencontres.":"Ta rencontre est terminée. Dès que toutes les rencontres sont finies, le classement est mis à jour et ta prochaine rencontre apparaît ici."}</p></div>`:"";
+  const wait="";
   const who7=(MODE.on||LINK)?`<div class="card"><label for="spj7"><b>Qui es-tu ?</b></label><select id="spj7" data-ch="pj"><option value="">Choisis ton nom</option>${S.players.slice().sort((x,y)=>nm(x.id).localeCompare(nm(y.id),"fr")).map(q=>`<option value="${q.id}"${q.id==ui.pj?" selected":""}>${esc(nm(q.id))}</option>`).join("")}</select></div>`:"";
   const tch=!(MODE.on||LINK),r0=l7Rem(),cm=Math.max(0,Math.min(3,L.cm||0));
   const chr=`<div class="card"><h2>Chrono · manche ${(L.ch?L.ch.k:cm)+1}</h2><div style="text-align:center"><span class="l7bd" style="font-size:64px"><b class="l7t">${r0==null?"2:30":l7Fmt(r0)}</b></span></div>${tch?`<div class="chips" style="margin-top:8px">${[0,1,2,3].map(k=>`<button class="btn sec sm${cm==k?" on":""}" data-a="l7cm" data-v="${k}">Manche ${k+1}</button>`).join("")}</div><p style="margin-top:8px"><button class="l7b" data-a="l7chr" data-v="${cm}" style="padding:0 16px;font-size:17px">Lancer le chrono de 2 min 30 (manche ${cm+1}) sur toutes les tablettes</button> <button class="l7b m" data-a="l7stop" style="padding:0 16px;font-size:17px">Arrêter</button></p>`:""}</div>`;
@@ -1495,14 +1503,16 @@ ${L&&L.g?`<div style="display:flex;align-items:center;gap:8px;margin:8px 0"><spa
     const consigne=(k,p1,p2)=>{const pk=k-2;return `<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff7e0;border:2px solid #e0a800"><b>Consignes des coachs pour cette manche</b>${[["a",p1],["b",p2]].map(([x,pp])=>{const l=l7Cards(g,pk,x),c=l.length?L7CARTES[l[0]]:null;return `<div style="display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px;border-radius:10px;background:#fff;${c?"border:3px solid "+c[1]:"border:2px dashed #bbb"}"><span style="flex:none">${av(P(g[L7CO[pp]]))}</span><div style="flex:1 1 auto"><div><b>${nn(g[L7CO[pp]])}</b> dit à <b>${nn(g[pp])}</b> :</div>${c?`<div style="font-size:18px;line-height:1.25"><span style="font-size:28px">${c[0]}</span> <b style="color:${c[1]}">${c[2]}</b> · ${c[3]}</div><div>${c[4]}</div>`:`<div class="hint">Pas de consigne donnée.</div>`}</div></div>`}).join("")}</div>`};
     const coachBlock=(k,p1,p2)=>{const side=(x,pp)=>{const sel=l7Cards(g,k,x);return `<div style="margin:6px 0"><div><b>${nn(g[L7CO[pp]])}</b> conseille <b>${who(pp)}</b></div>${l7Deck({gi,k,x,sel})}<div class="hint" style="margin:2px 0">${sel.length?"Conseil donné pour la manche "+(k+3)+" : <b>"+sel.map(i=>L7CARTES[i][2]).join(" + ")+"</b>":"Coach : touche la carte du conseil que tu donnes à ton joueur (un seul)."}</div></div>`};
       return `<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff7e0;border:2px dashed #e0a800"><b>Coaching : le conseil du coach pour la manche ${k+3}</b>${side("a",p1)}${side("b",p2)}</div>`};
-    return L7M.map(([k,p1,p2,tt])=>{const a=l7Pt(g,k,"a"),b=l7Pt(g,k,"b"),vd=!!(g.v||{})["v"+k];
-      return `<div class="card"><h3>${tt}</h3><div style="margin:8px 0;padding:6px 10px;border-radius:10px;${vd?"background:#e3f3e5":"background:#f6f2f2"}">${k>=2?consigne(k,p1,p2):""}<div style="display:flex;align-items:center;gap:6px;margin:8px 0">${sd(gi,k,"a",p1)}<div style="flex:none;text-align:center"><span class="l7bd" style="font-size:40px;padding:4px 8px;letter-spacing:1px" role="img" aria-label="Score ${a} à ${b}">${a}<span class="sep">–</span>${b}</span></div>${sd(gi,k,"b",p2)}</div>${l7Locked(g,k)?`<div style="text-align:center;font-weight:700;color:#c8102e;margin:-2px 0 6px">🔒 Temps écoulé : score bloqué.</div>`:""}<div style="margin-top:6px;padding:8px;border-radius:10px;text-align:center;font-weight:700;${vd?"background:#e3f3e5;color:#1b6b3a":"background:#fff;color:#6a6061;border:2px dashed #bbb"}">${vd?"✓ Manche terminée · score enregistré":l7Locked(g,k)?"⏳ Enregistrement du score…":"Le score s’enregistre automatiquement à la fin du temps"}</div></div>${k>=2?analyse(k,p1,p2):""}${k<2?coachBlock(k,p1,p2):""}</div>`}).join("");
+    return L7M.map(([k,,,tt])=>{const [p1,p2]=l7Let(g,k),a=l7Pt(g,k,"a"),b=l7Pt(g,k,"b"),vd=!!(g.v||{})["v"+k];
+      const refs=["A","B","C","D"].filter(c=>l7Dp(g[c])&&c!=p1&&c!=p2),rf=refs.length?`<div style="margin:6px 0;padding:6px 8px;border-radius:10px;background:#eef3fb;border:2px solid #1a5fb4;font-weight:700">🧑‍⚖️ ${refs.map(c=>nn(g[c])).join(" et ")} ${refs.length>1?"arbitrent":"arbitre"} cette manche (dispensé${refs.length>1?"s":""})</div>`:"";
+      return `<div class="card"><h3>${tt}</h3>${rf}<div style="margin:8px 0;padding:6px 10px;border-radius:10px;${vd?"background:#e3f3e5":"background:#f6f2f2"}">${k>=2?consigne(k,p1,p2):""}<div style="display:flex;align-items:center;gap:6px;margin:8px 0">${sd(gi,k,"a",p1)}<div style="flex:none;text-align:center"><span class="l7bd" style="font-size:40px;padding:4px 8px;letter-spacing:1px" role="img" aria-label="Score ${a} à ${b}">${a}<span class="sep">–</span>${b}</span></div>${sd(gi,k,"b",p2)}</div>${l7Locked(g,k)?`<div style="text-align:center;font-weight:700;color:#c8102e;margin:-2px 0 6px">🔒 Temps écoulé : score bloqué.</div>`:""}<div style="margin-top:6px;padding:8px;border-radius:10px;text-align:center;font-weight:700;${vd?"background:#e3f3e5;color:#1b6b3a":"background:#fff;color:#6a6061;border:2px dashed #bbb"}">${vd?"✓ Manche terminée · score enregistré":l7Locked(g,k)?"⏳ Enregistrement du score…":"Le score s’enregistre automatiquement à la fin du temps"}</div></div>${k>=2?analyse(k,p1,p2):""}${k<2?coachBlock(k,p1,p2):""}</div>`}).join("");
   };
-  const pc=id=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 4px 3px 0;font-size:13px;line-height:1.15">${av(P(id))}${nn(id)}</span>`;
+  const pc=id=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 4px 3px 0;font-size:13px;line-height:1.15">${av(P(id))}${nn(id)}${l7Dp(id)?" 🧑‍⚖️":""}</span>`;
   const cardG=g=>{
     const r=l7Res(g),isO=opened===g.id,mn=mineG(g);
     return `<div class="card" style="${mn?"border:3px solid #c8102e":""}"><button type="button" class="btn sec${isO?" on":""}" data-a="l7o" data-v="${g.id}" aria-expanded="${isO}" style="width:100%;text-align:left;white-space:normal"><span>${dot(GN[g.gr][1])} <b>Table ${tbn(g)} · ${GN[g.gr][0]} · tour ${g.rd+1}</b>${mn?" · <b style='color:#c8102e'>Ma rencontre</b>":""}</span><div style="display:flex;align-items:center;gap:6px;margin-top:6px"><div style="flex:1 1 0;min-width:0">${pc(g.A)}<br>${pc(g.B)}</div><div style="flex:none;text-align:center"><span class="l7bd" style="font-size:30px;padding:4px 8px;letter-spacing:1px" role="img" aria-label="Score ${r.a} à ${r.b}">${r.a}<span class="sep">–</span>${r.b}</span><br><small>${r.n} manche${r.n>1?"s":""} sur 4</small></div><div style="flex:1 1 0;min-width:0;text-align:right">${pc(g.C)}<br>${pc(g.D)}</div></div> ${isO?"▲":"▼"}</button>${isO?`<div style="margin-top:8px">${detail(g.id,g)}</div>`:""}</div>`};
-  const list=wait+(todo.length?`<h2 style="margin:14px 0 6px">Rencontres en cours</h2>`+todo.map(cardG).join(""):`<div class="card"><p>Toutes les rencontres sont terminées.</p></div>`);
+  const nx=(MODE.on||LINK)?"":`<div class="card" style="text-align:center">${canNext?`<button class="l7b w" data-a="l7next" style="font-size:19px;min-height:56px">▶ Afficher les nouveaux matchs (tour ${lastR+2})</button><p class="hint" style="margin:6px 0 0">Toutes les rencontres sont terminées. Laisse d’abord les élèves finir leur analyse.</p>`:allDone?`<b>Dernier tour terminé</b>`:`<p class="hint" style="margin:0">Les nouveaux matchs pourront être affichés quand toutes les rencontres du tour seront terminées (${cur.filter(g=>l7Res(g).done).length} sur ${cur.length}).</p>`}</div>`;
+  const list=`<h2 style="margin:14px 0 6px">Tour ${lastR+1}</h2>`+todo.map(cardG).join("")+nx;
   const cl=["or","ar"].map(k=>{const t=l7Table(L,k);if(!t.length)return "";return `<div class="card"><h2>${dot(GN[k][1])} Classement du groupe ${GN[k][0]}</h2><div class="scroll"><table><thead><tr><th>Rang</th><th>Équipe</th><th class="n">Pts</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Points pour–contre</th><th class="n">Diff.</th></tr></thead><tbody>${t.map(x=>`<tr><td><span class="rk r${x.rk<4?x.rk:0}">${x.rk}</span></td><td style="white-space:nowrap">${av(P(x.t[0]),"s")} ${av(P(x.t[1]),"s")} ${nn(x.t[0])} et ${nn(x.t[1])}</td><td class="n"><b>${x.pts}</b></td><td class="n">${x.j}</td><td class="n">${x.v}-${x.n}-${x.d}</td><td class="n">${x.pf}–${x.pc}</td><td class="n">${x.diff>0?"+":""}${x.diff}</td></tr>`).join("")}</tbody></table></div></div>`}).join("");
   const lf=["or","ar"].filter(k=>L.left&&L.left[k]&&L.left[k].length).map(k=>`${GN[k][0]} : ${L.left[k].map(i=>nn(i)).join(", ")}`).join(" · ");
   const dn=L.g.filter(g=>l7Res(g).done).map(g=>L.d+"|"+g.id);
@@ -1575,6 +1585,8 @@ function act(a,v){
   else if(a=="l7del"){delete S.l7;L7SEEN=null;ui.l7o=null}
   else if(a=="l7mx"){if(S.l7){S.l7.mx=Math.max(1,Math.min(12,(S.l7.mx||5)+ +v));l7Fill(S.l7)}}
   else if(a=="l7x"){ui.l7win=null}
+  else if(a=="l7next"){if(S.l7){l7Next(S.l7);ui.l7o=null}}
+  else if(a=="l7dp"){const key="p"+v;if(S.l7){S.l7.dp=S.l7.dp||{};if(S.l7.dp[key])delete S.l7.dp[key];else S.l7.dp[key]=1}else{ui.l7dp=ui.l7dp||{};if(ui.l7dp[key])delete ui.l7dp[key];else ui.l7dp[key]=1}}
   else if(a=="l7o"){ui.l7o=ui.l7o===v?-1:v}
   else if(a=="l7n"){const n=C.rows.filter(r=>!ui.ab[r.id]).length;ui.l7n=Math.max(0,Math.min(n,l7Size(C)+4* +v))}
   else if(a=="l7c"){const [i,k,x,c]=v.split(",").map((z,j)=>j==0||j==2?z:+z),g=l7G(S.l7,i);if(g&&(x=="a"||x=="b")&&c>=0&&c<5&&k>=0&&k<2){let l=l7Cards(g,k,x);if(l.includes(c))l=l.filter(z=>z!=c);else l=[c];E({t:"l7c",i,k,x,v:l.length?l.sort((p,q)=>p-q).join(","):null})}}
@@ -1732,7 +1744,7 @@ document.addEventListener("change",e=>{
   else if(k=="title")S.title=t.value.trim()||"Tennis de table 4ème";
   save();render();
 });
-const BUILD="20261130-105008";let HOSTED=true;
+const BUILD="20261130-115805";let HOSTED=true;
 async function chkUpdate(){
   if(!HOSTED||location.protocol!="https:")return;
   try{
