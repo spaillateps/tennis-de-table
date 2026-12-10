@@ -266,7 +266,7 @@ try{const j=localStorage.getItem(KEY);if(j)S=JSON.parse(j)}catch(e){}
 const MK="atp-mode-v1";let MODE={on:false,pin:""};
 try{const m=JSON.parse(localStorage.getItem(MK));if(m&&m.on)MODE=m}catch(e){}
 const saveMode=()=>{try{localStorage.setItem(MK,JSON.stringify(MODE))}catch(e){}};
-const STUT=["tournoi","tour","lecons","joueur"],CONS=["tournoi","tour","lecons","matchs","joueur","recap"],STUA=["tab","med","mbadd","mbchrono","rec","tsel","ttab","tmat","toc","tsc","tscx","tabs","tog","unl","modeoff","l3s","l3p","l3k","l5k","l7o","l7s","l7v","l7c","l7x","l4d","l4p","consopen","consexit","consgo"],STUC=["w","l","d","pj","st","l7a","tscore","tterr","medsig","l3t"];
+const STUT=["tournoi","tour","lecons","joueur"],CONS=["tournoi","tour","lecons","matchs","joueur","recap"],STUA=["tab","med","mbadd","mbchrono","rec","tsel","ttab","tmat","toc","tsc","tscx","tabs","tog","unl","modeoff","l3s","l3p","l3k","l5k","l8d","l8k","l7o","l7s","l7v","l7c","l7x","l4d","l4p","consopen","consexit","consgo"],STUC=["w","l","d","pj","st","l7a","tscore","tterr","medsig","l3t"];
 const QS=new URLSearchParams(location.search),LINK=QS.has("eleve"),DBURL=(QS.get("db")||"").replace(/\/+$/,"");
 let SY={url:"",secret:""};try{const y=JSON.parse(localStorage.getItem("atp-sync-v1"));if(y&&y.url)SY=y}catch(e){}
 if(LINK){S={title:"Tennis de table 4ème",players:[],matches:[],bar:DEF(),arch:[],nid:100,tours:[]};MODE={on:true,pin:"",link:true}}
@@ -534,7 +534,15 @@ function applyEv(ev){
     case "tsc":if(tb){const m=em(tb,ev.mi),c=m.s[ev.sp];m.s[ev.sp]=Math.max(0,(c==null?0:c)+ev.d)}break;
     case "toc":if(tb){const m=em(tb,ev.mi);m.o[ev.sp][ev.k]=Math.max(0,(m.o[ev.sp][ev.k]||0)+ev.d)}break;
     case "tscx":if(tb)delete tb.m[ev.mi];break;
-    case "tabs":if(tb){if(tb.ab[ev.id])delete tb.ab[ev.id];else tb.ab[ev.id]=true}break;
+    case "tmv":{const T=S.tours&&S.tours[ev.ti];if(!T||!P(ev.pid)||!T.tables[ev.tt]||T.tables.some(t=>t.pl.includes(+ev.pid)))break;
+      const pls=T.tables.map(t=>t.pl.slice()),touched={},moved=[];touched[ev.tt]=1;let okk=true;
+      String(ev.mv||"").split(",").filter(Boolean).forEach(x=>{const [id,to]=x.split(">").map(Number),from=pls.findIndex(a=>a.includes(id));if(from<0||!pls[to]){okk=false;return}pls[from].splice(pls[from].indexOf(id),1);pls[to].push(id);touched[from]=1;touched[to]=1;moved.push({id,from,to})});
+      pls[ev.tt].push(+ev.pid);
+      if(!okk||pls.some(a=>a.length<3||a.length>4)||Object.keys(touched).some(k=>tHas(T.tables[k])))break;
+      moved.forEach(m=>{const a=T.tables[m.from].ab||{};if(a[m.id]){delete a[m.id];T.tables[m.to].ab=T.tables[m.to].ab||{};T.tables[m.to].ab[m.id]=true}});
+      T.tables.forEach((t,k)=>{t.pl=pls[k]});T.moves=(T.moves||[]).concat(moved);break}
+    case "tadd":{const T=S.tours&&S.tours[ev.ti];if(tb&&T&&P(ev.pid)&&tb.pl.length==3&&!T.tables.some(t=>t.pl.includes(+ev.pid))&&!tHas(tb))tb.pl.push(+ev.pid);break}
+    case "tabs":if(tb){const q=ev.pid!=null?ev.pid:ev.id;if(tb.ab[q])delete tb.ab[q];else tb.ab[q]=true}break;
     case "tscore":if(tb)em(tb,ev.mi).s[ev.sp]=ev.v==null?null:ev.v;break;
     case "st":if(tb)em(tb,ev.mi).st[ev.sp][ev.k]=ev.v==null?null:ev.v;break;
     case "tterr":if(tb)tb.terrain=ev.v==null?"":ev.v;break;
@@ -547,6 +555,8 @@ function applyEv(ev){
     case "l7v":{const g=l7G(S.l7,ev.i);if(g&&ev.k>=0&&ev.k<4){g.v=g.v||{};if(ev.v)g.v["v"+ev.k]=1;else delete g.v["v"+ev.k];l7Fill(S.l7)}break}
     case "l7a":{const g=l7G(S.l7,ev.i);if(g&&(ev.k==2||ev.k==3)&&(ev.x=="a"||ev.x=="b")&&["cd","rv","pt","pt2","pf","pf2"].includes(ev.f)){g.an=g.an||{};const key=ev.k+"_"+ev.x+"_"+ev.f,lv=ev.f=="cd"||ev.f=="rv",ok=ev.v!=null&&ev.v!==""&&(lv?(+ev.v>=1&&+ev.v<=5):PFG.some(q=>q[1].some(o=>o[0]==ev.v)));if(ok)g.an[key]=lv?+ev.v:String(ev.v);else delete g.an[key]}break}
     case "l7c":{const g=l7G(S.l7,ev.i);if(g&&ev.k>=0&&ev.k<2&&(ev.x=="a"||ev.x=="b")){g.cd=g.cd||{};const key=ev.k+"_"+ev.x,l=ev.v==null?[]:String(ev.v).split(",").map(Number).filter(c=>c>=0&&c<5).slice(0,1);if(l.length)g.cd[key]=l.join(",");else delete g.cd[key]}break}
+    case "l8d":if(P(ev.pid)&&L8K.includes(ev.d)){S.l8s=S.l8s||{};const o=S.l8s[ev.pid]=S.l8s[ev.pid]||{r:{}};o.r=o.r||{};o.d=ev.d}break;
+    case "l8k":if(P(ev.pid)&&L8K.includes(ev.d)&&ev.s>=0&&ev.s<4&&ev.a>=0&&ev.a<6){S.l8s=S.l8s||{};const o=S.l8s[ev.pid]=S.l8s[ev.pid]||{r:{}};o.r=o.r||{};const key=ev.d+ev.s+"_"+ev.a;if(ev.v==null)delete o.r[key];else if(ev.v>=0&&ev.v<=10&&(ev.s==0||l8Ok(ev.pid,ev.d,ev.s-1)))o.r[key]=+ev.v}break;
     case "l5k":if(P(ev.pid)&&ev.s>=0&&ev.s<5){S.l5s=S.l5s||{};const o=S.l5s[ev.pid]=S.l5s[ev.pid]||{r:{}};o.r=o.r||{};if(ev.v==null)delete o.r["s"+ev.s];else if(ev.v>=0&&ev.v<=10)o.r["s"+ev.s]=+ev.v}break;
     case "l3k":if(P(ev.pid)&&ev.s>=0&&ev.s<3&&ev.k>=0&&ev.k<10){S.l3s=S.l3s||{};const o=S.l3s[ev.pid]=S.l3s[ev.pid]||{r:{}};o.r=o.r||{};const key=ev.s+"_"+ev.k;if(ev.v==null)delete o.r[key];else if(ev.v>=0&&ev.v<=2)o.r[key]=+ev.v}break;
     case "l3":{const g=S.l3&&S.l3.g&&S.l3.g[ev.i];if(g){g.r=g.r||{};const key=ev.mi+"_"+ev.sd+"_"+ev.k;if(ev.v==null)delete g.r[key];else if(ev.v>=0&&ev.v<=3)g.r[key]=+ev.v}break}
@@ -584,6 +594,7 @@ function normSnap(s){
   s.med=O(s.med);Object.keys(s.med).forEach(p=>{s.med[p]=O(s.med[p]);Object.keys(s.med[p]).forEach(e=>{s.med[p][e]=O(s.med[p][e])})});
   s.sig=O(s.sig);Object.keys(s.sig).forEach(p=>{s.sig[p]=O(s.sig[p])});
   if(s.l4g&&typeof s.l4g=="object"){s.l4g.g=A(s.l4g.g).map(g=>({pl:A(g.pl),r:O(g.r)}))}else delete s.l4g;
+  s.l8s=O(s.l8s);Object.keys(s.l8s).forEach(p=>{const o=s.l8s[p]=O(s.l8s[p]);o.r=O(o.r)});
   s.l5s=O(s.l5s);Object.keys(s.l5s).forEach(p=>{const o=s.l5s[p]=O(s.l5s[p]);o.r=O(o.r)});
   if(s.l7&&typeof s.l7=="object"){const L=s.l7;L.g=A(L.g).map(g=>Object.assign({},g,{m:O(g.m),cd:O(g.cd),v:O(g.v),an:O(g.an),lk:O(g.lk)}));L.cm=+L.cm||0;L.dp=O(L.dp);if(L.ch&&typeof L.ch=="object")L.ch={id:+L.ch.id,start:+L.ch.start,dur:+L.ch.dur||150,k:+L.ch.k||0};else delete L.ch;L.left=O(L.left);["or","ar"].forEach(k=>{L.left[k]=A(L.left[k])});L.teams=O(L.teams);["or","ar"].forEach(k=>{L.teams[k]=A(L.teams[k]).map(t=>A(t))});L.mx=+L.mx||5}else delete s.l7;
   s.l3s=O(s.l3s);Object.keys(s.l3s).forEach(p=>{const o=s.l3s[p]=O(s.l3s[p]);o.r=O(o.r)});
@@ -1098,6 +1109,25 @@ const nm=id=>P(id)?P(id).name:"(joueur supprimé)";
 const fn=id=>nm(id).split(" ")[0];
 const emptyM=()=>({s:[null,null],o:[Array(6).fill(0),Array(6).fill(0)],st:[{},{}]});
 const gm=(tb,mi)=>tb.m[mi]||emptyM();
+function tPrev(ti){
+  const P0=S.tours&&S.tours[ti-1];if(!P0)return()=>99;
+  return id=>{const k=P0.tables.findIndex(t=>t.pl.includes(id));if(k<0)return 99;const tb=P0.tables[k],X=tstat(tb),st=X.o,any=X.o.any,i=tb.pl.indexOf(id);if(tb.ab&&tb.ab[id])return 99;if(any&&!(st[i].played>0))return 99;return any?st[i].rank:i+1};
+}
+function tPlan(T,pid,tt,rk,r3){
+  r3=r3||(()=>99);
+  const kd=id=>{const r=r3(id);return r==3?0:r==4?1:2};
+  const tb=T.tables;if(!tb[tt]||tHas(tb[tt]))return null;
+  if(tb[tt].pl.length==3)return {mv:[],n:0};
+  const free=k=>tb[k]&&tb[k].pl.length==3&&!tHas(tb[k]);let j=-1;
+  for(let d=1;d<tb.length&&j<0;d++){if(free(tt+d))j=tt+d}
+  let up=false;if(j<0){for(let d=1;d<tb.length&&j<0;d++){if(free(tt-d)){j=tt-d;up=true}}}
+  if(j<0)return null;
+  const mv=[];let inc=pid;
+  if(!up){for(let k=tt;k<j;k++){if(tHas(tb[k]))return null;const c=tb[k].pl.filter(id=>id!=inc).sort((a,b)=>(kd(a)-kd(b))||(rk(b)-rk(a)));const d=c[0];mv.push([d,k+1]);inc=d}}
+  else{for(let k=tt;k>j;k--){if(tHas(tb[k]))return null;const c=tb[k].pl.filter(id=>id!=inc).sort((a,b)=>(r3(a)-r3(b))||(rk(a)-rk(b)));const d=c[0];mv.push([d,k-1]);inc=d}}
+  return {mv,n:mv.length};
+}
+const tHas=tb=>Object.keys(tb.m||{}).some(k=>{const m=tb.m[k];return m&&m.s&&((m.s[0]!=null||m.s[1]!=null)||(m.o||[]).some(a=>(a||[]).some(x=>x>0))||(m.st||[]).some(a=>a&&Object.keys(a).some(q=>a[q]!=null&&a[q]!=="")))});
 const em=(tb,mi)=>tb.m[mi]||(tb.m[mi]=emptyM());
 const oscore=(m,sp)=>S.obs.reduce((s,o,i)=>s+(o.c?(m.o[sp][i]||0)*o.w:0),0);
 const place=r=>r==1?"1er":r+"ème";
@@ -1149,9 +1179,9 @@ function vFiche(tb){
   };
   const side=sp=>{
     const pi=sp?q:p,id=tb.pl[pi],co=tb.pl[coachOf(pi)];
-    const sc=anyO?oscore(m,sp):(m.s[sp]||0);
-    return `<div class="side${sc>=21?" w3":sc>=15?" w2":sc>=11?" w1":""}"><div class="who">${av(P(id),"l")}<div><b>${esc(nm(id))}</b><br><small>${n==3?"Arbitre":"Coach"} : ${esc(fn(co))}</small></div><div class="bigw"><div class="big" aria-label="Score">${anyO?oscore(m,sp):(m.s[sp]==null?"–":m.s[sp])}</div><small>${anyO?"score observables":"score classique"}</small></div></div>
-<label>Score (classique)</label><div class="stp"><button class="btn sec sm" data-a="tsc" data-v="${sp},-1" aria-label="Retirer un point">−</button><input type="number" min="0" inputmode="numeric" value="${m.s[sp]==null?"":m.s[sp]}" data-ch="tscore" data-p="${sp}" aria-label="Score de ${esc(nm(id))}"><button class="btn sec sm" data-a="tsc" data-v="${sp},1" aria-label="Ajouter un point">+</button></div>
+    const sc=oscore(m,sp);
+    return `<div class="side${sc>=21?" w3":sc>=15?" w2":sc>=11?" w1":""}"><div class="who">${av(P(id),"l")}<div><b>${esc(nm(id))}</b><br><small>${n==3?"Arbitre":"Coach"} : ${esc(fn(co))}</small></div><div class="bigw"><div class="big" aria-label="Score">${oscore(m,sp)}</div><small>score</small></div></div>
+
 ${obs.length?`<h3>Observables</h3>${obs.map(o=>`<div class="ob"><span>${esc(o.n)}${o.c?"":" <small>(non compté)</small>"}</span><div class="stp"><button class="btn sec sm" data-a="toc" data-v="${sp},${o.i},-1" aria-label="Moins">−</button><b>${m.o[sp][o.i]}</b><button class="btn sec sm" data-a="toc" data-v="${sp},${o.i},1" aria-label="Plus">+</button></div></div>`).join("")}<p>Score observables : <b>${oscore(m,sp)}</b></p>`:`<p class="hint">Aucun observable défini.</p>`}
 ${scout(sp,id,co)}</div>`;
   };
@@ -1159,25 +1189,24 @@ ${scout(sp,id,co)}</div>`;
 }
 function vTable(tb,k){
   const X=tstat(tb),n=X.n,md=X.md;
-  const done=mi=>{const m=gm(tb,mi);return (m.s[0]!=null&&m.s[1]!=null)||m.o[0].some(x=>x)||m.o[1].some(x=>x)};
-  const chips=md.map(([p,q],mi)=>`<button class="btn sec sm${ui.tm==mi?" on":""}" data-a="tmat" data-v="${mi}">${done(mi)?"✓ ":""}Match ${mi+1} : ${esc(fn(tb.pl[p]))} contre ${esc(fn(tb.pl[q]))}</button>`).join("");
+  const done=mi=>{const m=gm(tb,mi);return m.o[0].some(x=>x)||m.o[1].some(x=>x)};
+  const abm=(mi)=>{const [p,q]=md[mi];return !!(tb.ab&&(tb.ab[tb.pl[p]]||tb.ab[tb.pl[q]]))&&!done(mi)};
+  const chips=md.map(([p,q],mi)=>`<button class="btn sec sm${ui.tm==mi?" on":""}" data-a="tmat" data-v="${mi}"${abm(mi)?' style="opacity:.55;text-decoration:line-through"':""}>${done(mi)?"✓ ":""}Match ${mi+1} : ${esc(fn(tb.pl[p]))} contre ${esc(fn(tb.pl[q]))}${abm(mi)?" · absent(e)":""}</button>`).join("");
   const rows=md.map(([p,q],mi)=>{
-    const m=gm(tb,mi),sc=m.s[0]!=null&&m.s[1]!=null,ob=m.o[0].some(x=>x)||m.o[1].some(x=>x);
-    return `<tr><td>${mi+1}</td><td>${esc(fn(tb.pl[p]))} contre ${esc(fn(tb.pl[q]))}</td><td class="n">${sc?m.s[0]+" – "+m.s[1]:"–"}</td><td class="n">${ob?oscore(m,0)+" – "+oscore(m,1):"–"}</td></tr>`;
+    const m=gm(tb,mi),ob=m.o[0].some(x=>x)||m.o[1].some(x=>x);
+    return `<tr${abm(mi)?' style="opacity:.55"':""}><td>${mi+1}</td><td>${esc(fn(tb.pl[p]))} contre ${esc(fn(tb.pl[q]))}${abm(mi)?" · absent(e)":""}</td><td class="n">${ob?oscore(m,0)+" – "+oscore(m,1):"–"}</td></tr>`;
   }).join("");
   const rk=(st,title)=>{
     if(!st.any)return `<h3>${title}</h3><p class="empty">Aucun match saisi.</p>`;
     const ord=tb.pl.map((_,i)=>i).sort((a,b)=>st[a].rank-st[b].rank||a-b);
     return `<h3>${title}</h3><div class="scroll"><table><thead><tr><th>Place</th><th>Joueur</th><th class="n">Points</th><th class="n">Goal average</th><th>Résultats</th><th>Tendance</th></tr></thead><tbody>${ord.map(i=>{const s=st[i];return `<tr><td><b>${place(s.rank)}</b></td><td><div class="who">${av(P(tb.pl[i]),"s")}<span>${esc(nm(tb.pl[i]))}</span></div></td><td class="n"><b>${s.pts}</b></td><td class="n ${cl(s.avg)}">${sg(s.avg)}</td><td>${s.res.filter(Boolean).join(" ")}</td><td>${arrow(s.rank,n)}</td></tr>`}).join("")}</tbody></table></div>`;
   };
-  const ordC=tb.pl.map((_,i)=>i).sort((a,b)=>X.c[a].rank-X.c[b].rank||a-b),ordO=tb.pl.map((_,i)=>i).sort((a,b)=>X.o[a].rank-X.o[b].rank||a-b);
-  const cmp=X.c.any||X.o.any?`<h3>Comparaison des deux classements</h3><div class="scroll"><table><thead><tr><th>Place</th><th>Classique</th><th>Place</th><th>Observables</th></tr></thead><tbody>${ordC.map((ic,j)=>{const io=ordO[j];return `<tr><td>${X.c.any?place(X.c[ic].rank):""}</td><td>${X.c.any?esc(nm(tb.pl[ic])):""}</td><td>${X.o.any?place(X.o[io].rank):""}</td><td>${X.o.any?esc(nm(tb.pl[io])):""}</td></tr>`}).join("")}</tbody></table></div>`:"";
   return `<div class="card"><div class="row"><h2 style="flex:1 1 auto;margin:0">Table ${k+1}</h2><div><label for="ttr">Terrain n°</label><input id="ttr" data-ch="tterr" value="${esc(tb.terrain==null?"":tb.terrain)}"></div></div>
 <div class="gps" style="margin-top:8px">${tb.pl.map(id=>{const ab=tb.ab&&tb.ab[id];return `<div class="pl${ab?" absent":""}"><div class="who">${av(P(id),"s")}<span>${esc(nm(id))}</span></div><button class="btn sec sm${ab?" abs-on":""}" data-a="tabs" data-v="${id}" aria-pressed="${ab?"true":"false"}">Absent(e)</button></div>`}).join("")}</div></div>
-<div class="card"><h2>Fiche du match</h2><div class="chips">${chips}</div><div style="margin-top:14px">${vFiche(tb)}</div></div>
-<div class="card"><h2>Résumé du tournoi</h2><div class="scroll"><table><thead><tr><th>N°</th><th>Rencontre</th><th class="n">Score classique</th><th class="n">Score observables</th></tr></thead><tbody>${rows}</tbody></table></div>
-${rk(X.c,"Classement classique")}${rk(X.o,"Classement observables")}${cmp}
-<p class="hint">Victoire 3 points, égalité 1 point, défaite 0. À égalité de points, on compare le goal average (points marqués moins points encaissés). La tendance indique ↗ pour le premier, ↘ pour le dernier, ➡ pour les autres. Un match compte dans le classement classique quand les deux scores sont saisis, et dans le classement observables dès qu’un observable est compté.</p></div>`;
+<div class="card"><h2>Fiche du match</h2><div class="chips">${chips}</div><div style="margin-top:14px">${abm(Math.min(ui.tm,md.length-1))?`<p class="warn">Ce match n’a pas lieu : un des deux joueurs est marqué absent(e). Choisissez un autre match. Si l’élève est revenu, touchez « Absent(e) » à côté de son nom pour le retirer.</p>`:vFiche(tb)}</div></div>
+<div class="card"><h2>Résumé du tournoi</h2><div class="scroll"><table><thead><tr><th>N°</th><th>Rencontre</th><th class="n">Score</th></tr></thead><tbody>${rows}</tbody></table></div>
+${rk(X.o,"Classement du tournoi")}
+<p class="hint">Victoire 3 points, égalité 1 point, défaite 0. À égalité de points, on compare le goal average (points marqués moins points encaissés). La tendance indique ↗ pour le premier, ↘ pour le dernier, ➡ pour les autres. Un match compte dans le classement dès qu’un observable est compté.</p></div>`;
 }
 function TR(){return S.tours&&S.tours[ui.tn]||null}
 function mig(){
@@ -1194,7 +1223,7 @@ function mig(){
 function nextGroups(tour,kind){
   const K=tour.tables.length,up=[],down=[],notes=[];
   tour.tables.forEach((tb,k)=>{
-    const X=tstat(tb),st=X.c.any?X.c:X.o,any=X.c.any||X.o.any;
+    const X=tstat(tb),st=X.o,any=X.o.any;
     if(!any)notes.push(k);
     const el=tb.pl.map((id,i)=>i).filter(i=>!tb.ab[tb.pl[i]]&&(!any||st[i].played>0)).sort((a,b)=>(any?st[a].rank-st[b].rank:0)||a-b);
     const ok=el.length>=2;
@@ -1212,11 +1241,11 @@ function nextGroups(tour,kind){
   return {pl,moves,notes};
 }
 function vTournoi0(C){
-  const T=TR(),pres=C.rows.filter(r=>!ui.ab[r.id]),sz=tourSizes(pres.length,ui.ts);
+  const T=TR(),pres=C.rows,nab=C.rows.filter(r=>ui.ab[r.id]).length,sz=tourSizes(pres.length,ui.ts);
   const desc=a=>{const c={};a.forEach(m=>{c[m]=(c[m]||0)+1});return Object.keys(c).sort((x,y)=>y-x).map(k=>`${c[k]} table${c[k]>1?"s":""} de ${k}`).join(", ")};
-  const crea=`<div class="card"><h2>${T?"Refaire les tables de ce tournoi":"Créer les tables du tournoi 1"}</h2><p class="hint">Les tables sont formées d’après le classement des Défis à cet instant : la table 1 réunit les mieux classés, la dernière table les moins bien classés. Elles restent ensuite figées, même si le classement des Défis change. Pour exclure des absents, décochez-les dans l’onglet Groupements (${pres.length} joueurs présents).</p>
+  const crea=`<div class="card"><h2>${T?"Refaire les tables de ce tournoi":"Créer les tables du tournoi 1"}</h2><p class="hint">Les tables sont formées d’après le classement des Défis à cet instant : la table 1 réunit les mieux classés, la dernière table les moins bien classés. Elles restent ensuite figées, même si le classement des Défis change. Tous les élèves sont placés dans une table, même les absents du jour (${pres.length} élèves${nab?`, dont ${nab} marqué${nab>1?"s":""} absent${nab>1?"s":""}`:""}) : l’élève absent garde sa place à sa table. À son retour, touchez « Absent(e) » à côté de son nom pour la retirer. Pour marquer un absent avant de créer les tables, décochez-le dans l’onglet Groupements.</p>
 <label for="tsz">Taille des tables</label><select id="tsz" data-ch="tsz"><option value="4"${ui.ts==4?" selected":""}>Tables de 4 (quelques tables de 3 si besoin)</option><option value="3"${ui.ts==3?" selected":""}>Tables de 3 (quelques tables de 4 si besoin)</option></select>
-${sz?`<p class="hint">${desc(sz)}.</p>`:`<p class="warn">Impossible de former des tables de 3 ou 4 avec ${pres.length} joueurs présents.</p>`}
+${sz?`<p class="hint">${desc(sz)}.</p>`:`<p class="warn">Impossible de former des tables de 3 ou 4 avec ${pres.length} élèves.</p>`}
 <p><button class="btn${T?" sec":""}" data-a="tcreate"${sz?"":" disabled"}${T?' data-c="1"':""}>${T?"Refaire les tables (efface les fiches de ce tournoi)":"Créer les tables"}</button></p></div>`;
   if(!T)return MODE.on?`<div class="card"><p class="empty">Aucun tournoi n’est encore créé.</p></div>`:crea;
   if(!T.tables[ui.tt])ui.tt=0;
@@ -1225,10 +1254,14 @@ ${sz?`<p class="hint">${desc(sz)}.</p>`:`<p class="warn">Impossible de former de
   const mv=(T.moves&&T.moves.length)||(T.notes&&T.notes.length)?`<div class="card"><h2>Changements de table</h2><p class="hint">Par rapport au tournoi précédent.${T.notes&&T.notes.length?` Aucun match n’avait été saisi ${T.notes.length>1?"aux tables":"à la table"} ${T.notes.map(x=>x+1).join(", ")} : ${T.notes.length>1?"leurs joueurs ont été classés":"ses joueurs ont été classés"} d’après leur ordre de départ.`:""}</p>${(T.moves||[]).slice().sort((a,b)=>a.to-b.to).map(x=>`<div class="who" style="margin:6px 0">${av(P(x.id),"s")}<span>${esc(nm(x.id))} : table ${x.from+1} vers table ${x.to+1} ${x.to<x.from?"↗":"↘"}</span></div>`).join("")}</div>`:"";
   const tabs=`<div class="card"><h2>Tables du tournoi ${ui.tn+1}</h2><div class="chips">${T.tables.map((t,k)=>`<button class="btn sec sm${ui.tt==k?" on":""}" data-a="ttab" data-v="${k}">Table ${k+1}</button>`).join("")}</div></div>`;
   const obsCard=`<details class="card"${ui.od?" open":""}><summary><b>Observables</b></summary><p class="hint">Ce que les joueurs comptent pendant un match (par exemple les coups droits gagnants ou les fautes). Cochez « Compte dans le score » pour qu’un observable entre dans le score observables. Un observable sans nom est masqué. Ces réglages valent pour tous les tournois.</p>${S.obs.map((o,i)=>`<div class="row"><div><label for="on${i}">Observable ${i+1}</label><input id="on${i}" data-ch="oname" data-i="${i}" value="${esc(o.n)}"></div><div><label for="ow${i}">Points par occurrence</label><input id="ow${i}" type="number" data-ch="ow" data-i="${i}" value="${o.w}"></div><label class="ck"><input type="checkbox" data-ch="ocount" data-i="${i}"${o.c?" checked":""}>Compte dans le score</label></div>`).join("")}</details>`;
-  const next=`<div class="card"><h2>Fin du tournoi</h2><p class="hint">Le bouton crée automatiquement le tournoi ${nT+1} à partir des résultats du tournoi ${nT} : le premier de chaque table monte d’une table et le dernier descend d’une table. Pour chaque table, le classement classique est utilisé s’il a été renseigné, sinon le classement observables. Un joueur absent, ou qui n’a joué aucun match, reste sur sa table.</p>
+  const next=`<div class="card"><h2>Fin du tournoi</h2><p class="hint">Le bouton crée automatiquement le tournoi ${nT+1} à partir des résultats du tournoi ${nT} : le premier de chaque table monte d’une table et le dernier descend d’une table. Pour chaque table, le classement du tournoi (score observables) est utilisé. Un joueur absent, ou qui n’a joué aucun match, reste sur sa table.</p>
 <p><button class="btn" data-a="tnext" data-c="1">Fin du tournoi ${nT}</button> <button class="btn sec" data-a="tdel" data-c="1">Supprimer le tournoi ${ui.tn+1}</button></p></div>`;
   const sec=(k,t,b)=>{const op=!!ui.open[k];return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="${k}" aria-expanded="${op}">${t} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${b}</div>`:""}</div>`};
-  const main=sec("ttour","Tournoi "+(ui.tn+1)+" · tables et matchs",tours+mv+tabs+vTable(tb,ui.tt));
+  const inT=new Set();T.tables.forEach(t=>t.pl.forEach(i=>inT.add(i)));
+  const miss=MODE.on?[]:C.rows.filter(r=>!inT.has(r.id)),rk=id=>C.rows.findIndex(r=>r.id==id);
+  const rkf=id=>C.rows.findIndex(r=>r.id==id),avg=t=>t.pl.reduce((a,id)=>a+rkf(id),0)/t.pl.length;
+  const add=miss.length?`<div class="card"><h2>Joueur absent à ajouter</h2><p class="hint">Ces élèves ne sont dans aucune table du tournoi ${ui.tn+1}. Choisissez la table où l’élève doit jouer. Si cette table a déjà 4 joueurs, celui qui a fini 3ᵉ de son groupe au tournoi précédent descend d’une table (à défaut, le moins bien classé des Défis), et ainsi de suite jusqu’à la table de 3 : tout le monde reste à 4. Possible tant que les tables concernées n’ont aucun match saisi. La table conseillée est celle dont le niveau est le plus proche de son classement.</p>${miss.map(r=>{const opts=T.tables.map((t,k)=>({k,pl:tPlan(T,r.id,k,rkf,tPrev(ui.tn))})).filter(x=>x.pl);const best=opts.length?opts.reduce((a,b)=>Math.abs(avg(T.tables[a.k])-rkf(r.id))<=Math.abs(avg(T.tables[b.k])-rkf(r.id))?a:b).k:-1;return `<div style="margin:12px 0"><div class="who" style="gap:8px">${av(P(r.id),"s")}<b>${esc(nm(r.id))}</b></div><div class="chips" style="margin-top:6px">${opts.length?opts.map(x=>`<button class="btn sm${x.k==best?"":" sec"}" data-a="tadd" data-v="${r.id},${x.k}" data-c="1">Table ${x.k+1}${x.pl.n?` · ${x.pl.n} descente${x.pl.n>1?"s":""}`:""}${x.k==best?" (conseillée)":""}</button>`).join(""):`<span class="warn">Impossible : aucune table disponible (matchs déjà commencés ou pas de table de 3).</span>`}</div></div>`}).join("")}</div>`:"";
+  const main=sec("ttour","Tournoi "+(ui.tn+1)+" · tables et matchs",tours+add+mv+tabs+vTable(tb,ui.tt));
   if(MODE.on)return main;
   return main+obsCard+sec("tnext","Fin du tournoi "+nT,next)+sec("tcrea","Refaire les tables",crea);
 }
@@ -1596,7 +1629,93 @@ function vLecons(C){
   const opts=C.rows.slice().sort((a,b)=>a.name.localeCompare(b.name,"fr")).map(x=>`<option value="${x.id}"${ui.pj==x.id?" selected":""}>${esc(x.name)}</option>`).join("");
   const sel=`<div class="card"><h2>Les leçons</h2><label for="spjl">${stu?"Qui es-tu ?":"Élève"}</label><select id="spjl" data-ch="pj">${stu?`<option value=""${ok?"":" selected"}>Choisis ton nom…</option>`:""}${opts}</select><p class="hint">Toutes les fiches des leçons sont ici. Ouvre la leçon que tu veux.</p></div>`;
   const id=ok?+ui.pj:null,ind=f=>id==null?"":f();
-  return sel+ind(()=>vMed(id,C))+ind(()=>vLecon2(id,C))+vL3(C)+ind(()=>vLecon3(id))+vL4(C)+ind(()=>vLecon4(id))+ind(()=>vLecon5(id))+vL7(C);
+  return sel+ind(()=>vMed(id,C))+ind(()=>vLecon2(id,C))+vL3(C)+ind(()=>vLecon3(id))+vL4(C)+ind(()=>vLecon4(id))+ind(()=>vLecon5(id))+vL7(C)+ind(()=>vLecon8(id,C));
+}
+/* ===== Leçon 8 : Je travaille mon point faible (4 domaines, 4 niveaux) ===== */
+const L8K=["cd","rv","pl","sv"],L8SEUIL=7;
+const L8D={
+ cd:{n:"Coup droit",t:"Mon coup droit, 4 niveaux",c:"#c8102e",f:"coup droit",
+  nv:[["Je renvoie","Renvoyer en coup droit sur la table du coach, avec régularité.","Cible : toute la table du coach."],
+      ["Je vise la moitié","Renvoyer en coup droit dans la moitié de table visée.","Cible : la moitié de table du côté coup droit du coach."],
+      ["Je précise","Renvoyer en coup droit dans une petite cible.","Cible : un cerceau ou une feuille posée sur la table du coach."],
+      ["Je m’adapte","Garder la précision quand la balle change.","Cible : le cerceau. Le coach varie la vitesse et la hauteur de ses balles."]]},
+ rv:{n:"Revers",t:"Mon revers, 4 niveaux",c:"#1a5fb4",f:"revers",
+  nv:[["Je renvoie","Renvoyer en revers sur la table du coach, avec régularité.","Cible : toute la table du coach."],
+      ["Je vise la moitié","Renvoyer en revers dans la moitié de table visée.","Cible : la moitié de table du côté revers du coach."],
+      ["Je précise","Renvoyer en revers dans une petite cible.","Cible : un cerceau ou une feuille posée sur la table du coach."],
+      ["Je m’adapte","Garder la précision quand la balle change.","Cible : le cerceau. Le coach varie la vitesse et la hauteur de ses balles."]]},
+ pl:{n:"Placement des balles (jouer dans la latéralité)",t:"Placer mes balles sur les côtés, 4 niveaux",c:"#7b2d8e",f:"placement",
+  nv:[["Je joue à gauche ou à droite","Envoyer la balle du côté annoncé par le coach.","Le coach envoie toujours au centre et annonce « gauche » ou « droite ». Cible : la moitié de table annoncée."],
+      ["Je joue sur les lignes","Envoyer la balle dans la zone latérale annoncée.","Même jeu, mais la cible est la bande le long de la ligne de côté (un tiers de la table)."],
+      ["Je me déplace et je place","Placer la balle tout en bougeant.","Le coach alterne ses envois à gauche et à droite. Tu renvoies dans la bande latérale annoncée."],
+      ["Je cherche le côté libre","Jouer là où l’adversaire n’est pas.","Le coach se place d’un côté de la table. Tu renvoies dans la bande latérale du côté libre."]]},
+ sv:{n:"Service",t:"Mon service, 4 niveaux",c:"#2e7d32",f:"service",
+  nv:[["Je sers régulier","Réussir un service valide.","1 point si la balle rebondit chez toi puis chez le coach, sans faute."],
+      ["Je sers dans la moitié annoncée","Servir dans la moitié de table annoncée.","Le coach annonce « gauche » ou « droite » avant chaque service. 1 point si la balle tombe dans cette moitié."],
+      ["Je sers dans l’une des 4 zones","Viser précisément une des 4 zones de la table (avant ou arrière, gauche ou droite).","Le coach annonce une zone avant chaque service. 1 point si la balle tombe dans cette zone. Les zones se regardent depuis ton côté de la table."],
+      ["Match : je mets l’adversaire en difficulté","Gagner le point en 3 frappes maximum, avec un service qui gêne l’adversaire.","Version match : tu es le serveur et le coach joue contre toi, pour de vrai mais sans attaquer à fond. Un essai = <b>10 services</b>. Choisis un service qui met le coach en difficulté (placé, rapide, court ou avec de l’effet : à toi de choisir). Tu marques <b>1 point</b> si tu gagnes l’échange en <b>3 frappes maximum</b> : 1) ton service, 2) le retour du coach, 3) ta 3ᵉ balle. Si l’échange dépasse 3 frappes, ou si tu fais une faute, c’est 0."]]}
+};
+function l8Of(id){return (S.l8s&&S.l8s[id])||{r:{}}}
+function l8At(id,d,s){const r=l8Of(id).r||{},a=[];for(let i=0;i<6;i++)a.push(r[d+s+"_"+i]);return a}
+function l8Ok(id,d,s){return l8At(id,d,s).some(v=>v!=null&&v>=L8SEUIL)}
+function l8Lv(id,d){let n=0;while(n<4&&l8Ok(id,d,n))n++;return n}
+function l8Weak(id){
+  const D=radOf(id),by={};D.sk.forEach(x=>by[x.k]=x);
+  const o={};L8K.forEach(k=>{const x=by[k]||{w:0,f:0,lv:2,seen:false};o[k]={w:x.w,f:x.f,lv:x.lv,seen:x.seen}});
+  let best=null;if(D.m)L8K.forEach(d=>{if(o[d].seen&&(best==null||o[d].lv<o[best].lv-1e-9))best=d});
+  if(best&&o[best].lv>=2)best=null;
+  return {o,best,m:D.m};
+}
+function l8Svg(d,lv){
+  if(d=="sv"&&lv==3){const col=d=="cd"?"#c8102e":d=="rv"?"#1a5fb4":d=="pl"?"#7b2d8e":"#2e7d32";
+    return `<svg viewBox="0 0 360 330" role="img" aria-label="Schéma : trois frappes pour gagner le point. 1 : ton service. 2 : le retour du coach. 3 : ta troisième balle, qui conclut." style="width:100%;max-width:420px;display:block;margin:10px auto;background:#fff;border:1px solid #cfc8c8;border-radius:10px"><defs><marker id="l8m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a5fb4"/></marker><marker id="l8m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a6061"/></marker><marker id="l8m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>
+<rect x="110" y="40" width="140" height="190" fill="#1f6f43" stroke="#241c1d" stroke-width="2"/><line x1="180" y1="40" x2="180" y2="230" stroke="#fff" stroke-width="1.5" opacity=".7"/><line x1="104" y1="135" x2="256" y2="135" stroke="#241c1d" stroke-width="4"/>
+<circle cx="180" cy="18" r="13" fill="#5aa02c"/><text x="204" y="22" font-size="13" font-weight="700" fill="#241c1d">COACH</text><circle cx="180" cy="276" r="13" fill="#7b2d8e"/><text x="204" y="280" font-size="13" font-weight="700" fill="#241c1d">TOI (serveur)</text>
+<path d="M150 252 L150 180 L140 92" fill="none" stroke="#1a5fb4" stroke-width="3" marker-end="url(#l8m1)"/><text x="40" y="150" font-size="13" font-weight="700" fill="#1a5fb4">1 service</text>
+<path d="M205 70 L215 150 L205 218" fill="none" stroke="#6a6061" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#l8m2)"/><text x="262" y="160" font-size="13" font-weight="700" fill="#6a6061">2 retour</text>
+<path d="M190 252 L170 190 L160 66" fill="none" stroke="${col}" stroke-width="4" marker-end="url(#l8m3)"/><text x="16" y="232" font-size="13" font-weight="700" fill="${col}">3 ta balle</text>
+<text x="14" y="318" font-size="12.5" font-weight="700" fill="#241c1d">3 frappes maximum pour marquer</text></svg>`}
+  if(d=="sv")return lv==1?zonesSvg(2):lv>=2?zonesSvg(4):"";
+  const pl=d=="pl",cd=d=="cd",col=pl?"#7b2d8e":cd?"#c8102e":"#1a5fb4",hx=cd?180:110;
+  let cible="",txt="";
+  if(pl){
+    cible=lv==0?`<rect x="110" y="44" width="70" height="86" fill="#ffe14d" fill-opacity=".55" stroke="#241c1d" stroke-dasharray="5 4"/>`:`<rect x="110" y="44" width="48" height="86" fill="#ffe14d" fill-opacity=".6" stroke="#241c1d" stroke-dasharray="5 4"/><rect x="202" y="44" width="48" height="86" fill="#ffe14d" fill-opacity=".6" stroke="#241c1d" stroke-dasharray="5 4"/>`;
+    txt=lv==0?"1. Le coach annonce un côté":"1. Le coach annonce le côté (bande jaune)";
+  }else{
+    cible=lv==0?`<rect x="110" y="44" width="140" height="86" fill="#ffe14d" fill-opacity=".55" stroke="#241c1d" stroke-dasharray="5 4"/>`:lv==1?`<rect x="${hx}" y="44" width="70" height="86" fill="#ffe14d" fill-opacity=".55" stroke="#241c1d" stroke-dasharray="5 4"/>`:`<circle cx="${cd?215:145}" cy="84" r="17" fill="#ffe14d" fill-opacity=".9" stroke="#241c1d" stroke-width="2"/>`;
+    txt="1. Le coach sert à la main sur ton "+L8D[d].f;
+  }
+  const px=pl?180:cd?228:132;
+  return `<svg viewBox="0 0 360 346" role="img" aria-label="Schéma de la situation : ${esc(txt)}, tu renvoies dans la cible jaune" style="width:100%;max-width:420px;display:block;margin:10px auto;background:#fff;border:1px solid #cfc8c8;border-radius:10px"><defs><marker id="l8a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a5fb4"/></marker><marker id="l8b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>
+<rect x="110" y="40" width="140" height="190" fill="#1f6f43" stroke="#241c1d" stroke-width="2"/><line x1="180" y1="40" x2="180" y2="230" stroke="#fff" stroke-width="1.5" opacity=".7"/><line x1="104" y1="135" x2="256" y2="135" stroke="#241c1d" stroke-width="4"/><text x="262" y="139" font-size="12" fill="#241c1d">filet</text>${cible}
+<text x="180" y="64" font-size="12" font-weight="700" fill="#241c1d" text-anchor="middle">cible</text>
+<circle cx="180" cy="18" r="13" fill="#5aa02c"/><text x="204" y="22" font-size="13" font-weight="700" fill="#241c1d">COACH</text>
+<circle cx="${px}" cy="276" r="13" fill="#7b2d8e"/><text x="${px+22}" y="280" font-size="13" font-weight="700" fill="#241c1d">TOI</text>
+<path d="M180 40 L180 90 L${px} 190" fill="none" stroke="#1a5fb4" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#l8a)"/>
+<path d="M${px} 252 L${px==180?180:px>180?200:160} 150 L${pl?180:cd?215:145} 96" fill="none" stroke="${col}" stroke-width="4" marker-end="url(#l8b)"/>
+<text x="14" y="318" font-size="12.5" font-weight="700" fill="#1a5fb4">${txt}</text><text x="14" y="338" font-size="12.5" font-weight="700" fill="${col}">2. Tu renvoies dans la cible jaune</text></svg>`;
+}
+function vLecon8(id,C){
+  const op=!!ui.open.lecon8,o=l8Of(id),d=o.d&&L8D[o.d]?o.d:"",W=l8Weak(id);
+  const tile=k=>{const x=L8D[k],w=W.o[k],lv=l8Lv(id,k),on=d==k,rec=W.best==k;
+    return `<button type="button" data-a="l8d" data-v="${k}" aria-pressed="${on}" style="text-align:left;flex:1 1 200px;min-height:96px;padding:12px 14px;border-radius:14px;border:3px solid ${on?x.c:"var(--line)"};background:${on?"var(--green2)":"var(--card)"};color:var(--ink);cursor:pointer;font:inherit"><b style="font-size:18px">${x.n}</b><br><small>${w.seen?`Bilan : ${LV[Math.round(w.lv)]}${w.w?` · point faible ${w.w} fois`:""}`:"Pas encore observé"}</small>${rec?`<br><span style="display:inline-block;margin:4px 0;padding:2px 8px;border-radius:999px;background:#c8102e;color:#fff;font-size:13px;font-weight:700">Mon bilan me conseille celui-ci</span>`:""}<br><b>Niveau ${lv} / 4 validé${lv>1?"s":""}</b></button>`};
+  let body=`<h3>Je travaille mon point faible</h3><p class="hint"><b>But :</b> progresser là où j’en ai le plus besoin. Je regarde mon bilan, je choisis un des 4 domaines, puis je franchis les 4 niveaux. <b>Pour passer au niveau suivant, je dois réussir plus de 6 balles sur 10</b> (7 ou plus).</p>
+<p class="hint">${W.m?(W.best?`D’après mon bilan, mon point faible est : <b>${L8D[W.best].n}</b>.`:`D’après mon bilan, aucun de ces domaines n’est vraiment faible. Je peux choisir celui que je veux consolider.`):`Je n’ai pas encore de bilan : je choisis le domaine où je me sens le moins sûr.`}</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">${L8K.map(tile).join("")}</div>`;
+  if(d){
+    const x=L8D[d],lvOk=l8Lv(id,d);
+    body+=`<h3>${x.t}</h3><p class="hint">Vous êtes 2 : <b>toi</b> et <b>ton coach</b>. Le coach envoie ou annonce, compte à voix haute (« 1 sur 1, 2 sur 2… ») et note. Un essai = <b>10 balles</b>. Après chaque essai, changez de rôle. <b>Conseil :</b> ${esc(TRAV[d]||"")}</p>`;
+    body+=x.nv.map((n,s)=>{
+      const ok=l8Ok(id,d,s),open=s<=lvOk,at=l8At(id,d,s),last=Math.max(-1,...at.map((v,i)=>v!=null?i:-1)),rows=Math.min(6,last+2);
+      if(!open)return `<div class="side" style="margin:12px 0;opacity:.75"><b>🔒 Niveau ${s+1} · ${n[0]}</b><div class="hint">Se débloque quand tu réussis plus de 6 sur 10 au niveau ${s}.</div></div>`;
+      return `<div class="side" style="margin:12px 0;border-left:6px solid ${ok?"#2e7d32":x.c}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:18px">Niveau ${s+1} · ${n[0]}</b><span style="font-weight:700;color:${ok?"#2e7d32":"inherit"}">${ok?"✓ validé":"en cours"}</span></div>
+<p class="hint"><b>But :</b> ${n[1]}</p><p class="hint">${n[2]}</p>${l8Svg(d,s)}
+${Array.from({length:rows},(_,i)=>{const v=at[i];return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>Essai ${i+1}</b><span style="font-weight:700">${v==null?"à noter":v+" / 10"}${v!=null&&v>=L8SEUIL?" · ✓":""}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${Array.from({length:11},(_,m)=>`<button type="button" data-a="l8k" data-v="${d},${s},${i},${m}" aria-pressed="${v===m}" aria-label="Niveau ${s+1}, essai ${i+1} : ${m} sur 10" style="min-width:48px;min-height:48px;padding:4px;font-weight:700;font-size:18px;border:2px solid #241c1d;border-radius:10px;cursor:pointer;color:${v===m?"#fff":"#241c1d"};background:${v===m?"#c8102e":"#fff"}">${m}</button>`).join("")}</div></div>`}).join("")}
+<p class="hint">Plus de 6 sur 10 pour valider. Touche un score pour le noter, touche-le encore pour l’effacer.</p></div>`}).join("");
+    body+=`<div class="side" style="text-align:center"><div style="font-size:24px;font-weight:700">${lvOk>=4?"Les 4 niveaux sont validés !":"Niveau "+lvOk+" / 4 validé"+(lvOk>1?"s":"")}</div><div class="hint">${L8D[d].n}</div></div>`;
+  }
+  const lv=d?l8Lv(id,d):0;
+  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon8" aria-expanded="${op}">Leçon 8 · Je travaille mon point faible${d?` · ${L8D[d].n.split(" (")[0]} · niveau ${lv}/4`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
 }
 function vTournoi(C){return vTournoi0(C)}
 function render(){
@@ -1666,6 +1785,8 @@ function act(a,v){
   else if(a=="l7chr"){if(S.l7){const k=+v,n=Date.now();S.l7.ch={id:n,start:n,dur:150,k};S.l7.cm=Math.min(3,k+1);S.l7.g.forEach(g=>{if(!l7Res(g).done){g.lk=g.lk||{};g.lk["k"+k]=n+160000;if(g.v)delete g.v["v"+k]}})}}
   else if(a=="l7stop"){if(S.l7&&S.l7.ch){const k=S.l7.ch.k,n=Date.now();S.l7.g.forEach(g=>{if(!l7Res(g).done){g.lk=g.lk||{};g.lk["k"+k]=n+10000}});delete S.l7.ch}}
   else if(a=="l7cm"){if(S.l7)S.l7.cm=+v}
+  else if(a=="l8d"){if(P(ui.pj))E({t:"l8d",pid:+ui.pj,d:v})}
+  else if(a=="l8k"){const [d,sr,at,n]=v.split(",");if(P(ui.pj)){const cur=((((S.l8s||{})[ui.pj]||{}).r||{})[d+sr+"_"+at]);E({t:"l8k",pid:+ui.pj,d,s:+sr,a:+at,v:cur===+n?null:+n})}}
   else if(a=="l5k"){const [sr,n]=v.split(",").map(Number);if(P(ui.pj)){const cur=(((S.l5s||{})[ui.pj]||{}).r||{})["s"+sr];E({t:"l5k",pid:+ui.pj,s:sr,v:cur===n?null:n})}}
   else if(a=="l3k"){const [sr,k]=v.split(",").map(Number);if(P(ui.pj)){const cur=(((S.l3s||{})[ui.pj]||{}).r||{})[sr+"_"+k];E({t:"l3k",pid:+ui.pj,s:sr,k,v:cur==null?2:cur==0?null:cur-1})}}
   else if(a=="l3s"){const [i,mi,sd,k]=v.split(",").map(Number),g=S.l3&&S.l3.g[i];if(g){const cur=(g.r||{})[mi+"_"+sd+"_"+k];E({t:"l3",i,mi,sd,k,v:cur==null?3:cur==0?null:cur-1})}}
@@ -1677,14 +1798,16 @@ function act(a,v){
   }
   else if(a=="l3del"){delete S.l3;ui.l3p=0}
   else if(a=="tcreate"){
-    const pres=C.rows.filter(r=>!ui.ab[r.id]),sz=tourSizes(pres.length,ui.ts);
+    const pres=C.rows,sz=tourSizes(pres.length,ui.ts);
     if(!sz){alert("Impossible de former des tables de 3 ou 4 avec cet effectif.");return}
     let i=0;
-    const nt={tables:sz.map((m,k)=>{const pl=pres.slice(i,i+m).map(r=>r.id);i+=m;return {pl,terrain:k+1,m:{},ab:{}}})};
+    const nt={tables:sz.map((m,k)=>{const pl=pres.slice(i,i+m).map(r=>r.id);i+=m;const ab={};pl.forEach(id=>{if(ui.ab[id])ab[id]=true});return {pl,terrain:k+1,m:{},ab}})};
     if(TR())S.tours[ui.tn]=nt;else{S.tours.push(nt);ui.tn=S.tours.length-1}
     ui.tt=0;ui.tm=0;
   }
-  else if(a=="tabs"&&TB)E({t:"tabs",ti:ui.tn,tt:ui.tt,id:v})
+  else if(a=="tadd"&&TR()){const [pid,tt]=v.split(",").map(Number),T=TR(),pl=tPlan(T,pid,tt,id=>C.rows.findIndex(r=>r.id==id),tPrev(ui.tn));
+    if(pl){if(pl.n)E({t:"tmv",ti:ui.tn,tt,pid,mv:pl.mv.map(m=>m[0]+">"+m[1]).join(",")});else E({t:"tadd",ti:ui.tn,tt,pid})}}
+  else if(a=="tabs"&&TB)E({t:"tabs",ti:ui.tn,tt:ui.tt,pid:v})
   else if(a=="tsel"){ui.tn=+v;ui.tt=0;ui.tm=0}
   else if(a=="tnext"&&S.tours.length){
     const cur=S.tours[S.tours.length-1],g=nextGroups(cur,ui.tk);
@@ -1815,7 +1938,7 @@ document.addEventListener("change",e=>{
   else if(k=="title")S.title=t.value.trim()||"Tennis de table 4ème";
   save();render();
 });
-const BUILD="20261202-1328";let HOSTED=true;
+const BUILD="20261210-1132";let HOSTED=true;
 async function chkUpdate(){
   if(!HOSTED||location.protocol!="https:")return;
   try{
