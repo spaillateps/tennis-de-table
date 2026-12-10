@@ -247,6 +247,20 @@ details.card summary b{font:800 italic 18px/1.2 var(--hd)}
 footer{font-size:13.5px}
 @media(min-width:821px){.grid{gap:20px}}
 @media(max-width:520px){header::before{width:46vw;right:-60px}#logo{height:50px;top:-4px}.card{padding:16px;border-radius:16px}h2{font-size:23px}}
+.tpl .pl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0;padding:6px 0;border-top:1px solid var(--line)}.tpl .pl:first-child{border-top:0}.tpl .pl .btn{flex:none}
+.lb{font:700 13px/1.2 var(--bd);color:var(--mut);margin:0 0 6px}.lb:not(:first-child){margin-top:14px}
+.seg{display:flex;gap:6px;padding:5px;background:var(--bg);border-radius:14px;overflow-x:auto}
+.seg button{flex:1 0 auto;border:0;border-radius:10px;padding:12px 18px;min-height:48px;font:800 italic 17px/1 var(--hd);background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.tgrid button{border:2px solid var(--ball);border-radius:14px;background:var(--card);color:var(--ink);padding:8px 4px;min-height:74px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.tgrid button .tn{font:600 12px var(--bd);color:var(--mut)}.tgrid button b{font:800 28px/1.1 var(--hd)}.tgrid button small{font:600 12px var(--bd);color:var(--mut)}
+.tgrid button.on{background:var(--ball);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--ball) 55%,#000)}.tgrid button.on .tn,.tgrid button.on small{color:#fff}
+.a3g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.a3c{display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid #241c1d;border-radius:12px;background:#fff;cursor:pointer;overflow:hidden;font:inherit;color:inherit}
+.a3c img{display:block;width:100%;height:auto;border-bottom:2px solid #241c1d}
+.a3c span{display:block;padding:10px 12px}.a3c b{display:block;font-size:15px;line-height:1.25}.a3c small{display:block;margin-top:4px;color:#c8102e;font-weight:700}
+.a3c:hover,.a3c:focus-visible{outline:3px solid #c8102e;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -277,7 +291,7 @@ const sg=n=>(n>0?"+":n<0?"−":"")+Math.abs(n);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s);
 const P=id=>S.players.find(p=>p.id==id);
-const TABS=[["tournoi","Défis"],["tour","Tournoi"],["lecons","Leçons"],["matchs","Matchs"],["joueur","Fiches élèves"],["groupes","Groupements"],["joueurs","Joueurs"],["bareme","Barème et règles"],["recap","Récap leçons"],["archives","Archives et sauvegarde"],["classe","Changer la classe"]];
+const TABS=[["tournoi","Défis"],["tour","Tournois"],["lecons","Leçons"],["matchs","Matchs"],["joueur","Fiches élèves"],["groupes","Groupements"],["joueurs","Joueurs"],["bareme","Barème et règles"],["recap","Récap leçons"],["fiches","Fiches A3"],["archives","Archives et sauvegarde"],["classe","Changer la classe"]];
 let ui={tab:TABS.some(t=>"#"+t[0]==location.hash)?location.hash.slice(1):"tournoi",w:"",l:"",date:today(),open:{},pj:"",ab:{},gs:3,gd:false,tt:0,tm:0,ts:4,od:false,tn:0,tk:"c",imp:{rows:[],msg:"",busy:false,cls:"",init:100,sw:true}};
 
 const barFor=d=>{let r=S.bar[0];for(const b of S.bar)if(d>=b[0])r=b;return r};
@@ -749,8 +763,8 @@ function vMed(id,C){
       return `<td style="text-align:center"><button type="button" class="medb" data-a="med" data-v="${e},${k}" aria-pressed="${on}" aria-label="${l[0]}, ${l[1]} rebonds : ${on?"réussi":"à valider"}" style="background:none;border:0;padding:6px;cursor:pointer;min-width:56px;min-height:56px">${dot(l[2],on,44)}</button></td>`}).join("")}
       <td><select data-ch="medsig" data-v="${e}" aria-label="Signature de l’observateur : ${esc(n)}"><option value="">Validé par…</option>${sorted.map(r=>`<option value="${r.id}"${by==r.id?" selected":""}>${esc(r.name)}</option>`).join("")}</select></td></tr>`}).join("");
   const op=!!ui.open.lecon1,tot=cnt.reduce((a,b)=>a+b,0);
-  const body=`<h3>Mes médailles</h3><div class="sides" style="margin:10px 0;display:flex;flex-wrap:wrap;gap:10px">${tiles}</div><p class="hint" style="margin-top:-2px"><b>But :</b> enchaîner des rebonds sans que la balle tombe. <b>Bronze</b> : 10 de suite, <b>argent</b> : 20, <b>or</b> : 30. Touche la médaille quand c’est réussi (la meilleure remplace la précédente), puis ton observateur signe en choisissant son nom.</p>${svgL1()}<div class="scroll"><table><thead><tr><th>Exercice</th>${MEDL.map(l=>`<th style="text-align:center">${l[0]} (${l[1]})</th>`).join("")}<th>Signature</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon1" aria-expanded="${op}">Leçon 1${tot?` · ${tot} médaille${tot>1?"s":""}`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
+  const body=`<h3>Les médailles de jongles</h3><div class="sides" style="margin:10px 0;display:flex;flex-wrap:wrap;gap:10px">${tiles}</div><p class="hint" style="margin-top:-2px"><b>But :</b> enchaîner des rebonds sans que la balle tombe. <b>Bronze</b> : 10 de suite, <b>argent</b> : 20, <b>or</b> : 30. Touche la médaille quand c’est réussi (la meilleure remplace la précédente), puis ton observateur signe en choisissant son nom.</p>${svgL1()}<div class="scroll"><table><thead><tr><th>Exercice</th>${MEDL.map(l=>`<th style="text-align:center">${l[0]} (${l[1]})</th>`).join("")}<th>Signature</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon1" aria-expanded="${op}">Leçon 1 · Les médailles de jongles${tot?` · ${tot} médaille${tot>1?"s":""}`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
 }
 let chrT=null;
 function vLecon2(id,C){
@@ -766,7 +780,7 @@ function vLecon2(id,C){
 <div class="row" style="margin-top:10px"><div><label for="mbp">Mon partenaire</label><select id="mbp"><option value="">Choisir un partenaire</option>${sorted.map(r=>`<option value="${r.id}"${ui.mbp==r.id?" selected":""}>${esc(r.name)}</option>`).join("")}</select></div><div><label for="mbn">Échanges réalisés (maximum)</label><input id="mbn" type="number" min="0" inputmode="numeric" placeholder="0" value="${esc(ui.mbn||"")}"></div><button class="btn" data-a="mbadd">Enregistrer</button></div>
 <p role="status" style="margin:8px 0;font-weight:600;color:${ui.mbm&&ui.mbm.startsWith("Enregistré")?"var(--pos)":"var(--neg)"}">${esc(ui.mbm||"")}</p>
 ${L.length?`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Date</th><th>Partenaire</th><th class="n">Échanges</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">★ : mon meilleur échange.</p>`:`<p class="empty">Aucun essai enregistré.</p>`}`;
-  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon2" aria-expanded="${op}">Leçon 2${best?` · record ${best} échanges`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
+  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon2" aria-expanded="${op}">Leçon 2 · Mon meilleur ami${best?` · record ${best} échanges`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
 }
 function recStats(){
   const E=[];Object.keys(S.mba||{}).forEach(o=>(S.mba[o]||[]).forEach(x=>{if(P(+o)&&P(x.p))E.push({a:+o,b:x.p,n:x.n})}));
@@ -1182,10 +1196,13 @@ function vFiche(tb){
     const sc=oscore(m,sp);
     return `<div class="side${sc>=21?" w3":sc>=15?" w2":sc>=11?" w1":""}"><div class="who">${av(P(id),"l")}<div><b>${esc(nm(id))}</b><br><small>${n==3?"Arbitre":"Coach"} : ${esc(fn(co))}</small></div><div class="bigw"><div class="big" aria-label="Score">${oscore(m,sp)}</div><small>score</small></div></div>
 
-${obs.length?`<h3>Observables</h3>${obs.map(o=>`<div class="ob"><span>${esc(o.n)}${o.c?"":" <small>(non compté)</small>"}</span><div class="stp"><button class="btn sec sm" data-a="toc" data-v="${sp},${o.i},-1" aria-label="Moins">−</button><b>${m.o[sp][o.i]}</b><button class="btn sec sm" data-a="toc" data-v="${sp},${o.i},1" aria-label="Plus">+</button></div></div>`).join("")}<p>Score observables : <b>${oscore(m,sp)}</b></p>`:`<p class="hint">Aucun observable défini.</p>`}
+${obs.length?`<h3>Observables</h3>${obs.map(o=>`<div class="ob"><span>${esc(o.n)}${o.c?"":" <small>(non compté)</small>"}</span><div class="stp"><button class="btn sec sm" data-a="toc" data-v="${sp},${o.i},-1" aria-label="Moins">−</button><b>${m.o[sp][o.i]}</b><button class="btn sec sm" data-a="toc" data-v="${sp},${o.i},1" aria-label="Plus">+</button></div></div>`).join("")}`:`<p class="hint">Aucun observable défini.</p>`}
 ${scout(sp,id,co)}</div>`;
   };
   return `<div class="sides">${side(0)}${side(1)}</div><p><button class="btn sec sm" data-a="tscx" data-c="1">Effacer ce match</button></p>`;
+}
+function tabHead(tb,k){
+  return `<div class="tpl" style="margin-top:12px">${tb.pl.map(id=>{const ab=tb.ab&&tb.ab[id];return `<div class="pl${ab?" absent":""}"><div class="who">${av(P(id),"s")}<span>${esc(nm(id))}</span></div><button class="btn sec sm${ab?" abs-on":""}" data-a="tabs" data-v="${id}" aria-pressed="${ab?"true":"false"}">Absent(e)</button></div>`}).join("")}</div><div style="margin-top:10px;max-width:160px"><label for="ttr">Terrain n°</label><input id="ttr" data-ch="tterr" value="${esc(tb.terrain==null?"":tb.terrain)}"></div>`;
 }
 function vTable(tb,k){
   const X=tstat(tb),n=X.n,md=X.md;
@@ -1197,16 +1214,13 @@ function vTable(tb,k){
     return `<tr${abm(mi)?' style="opacity:.55"':""}><td>${mi+1}</td><td>${esc(fn(tb.pl[p]))} contre ${esc(fn(tb.pl[q]))}${abm(mi)?" · absent(e)":""}</td><td class="n">${ob?oscore(m,0)+" – "+oscore(m,1):"–"}</td></tr>`;
   }).join("");
   const rk=(st,title)=>{
-    if(!st.any)return `<h3>${title}</h3><p class="empty">Aucun match saisi.</p>`;
+    if(!st.any)return `<p class="empty">Aucun match saisi.</p>`;
     const ord=tb.pl.map((_,i)=>i).sort((a,b)=>st[a].rank-st[b].rank||a-b);
-    return `<h3>${title}</h3><div class="scroll"><table><thead><tr><th>Place</th><th>Joueur</th><th class="n">Points</th><th class="n">Goal average</th><th>Résultats</th><th>Tendance</th></tr></thead><tbody>${ord.map(i=>{const s=st[i];return `<tr><td><b>${place(s.rank)}</b></td><td><div class="who">${av(P(tb.pl[i]),"s")}<span>${esc(nm(tb.pl[i]))}</span></div></td><td class="n"><b>${s.pts}</b></td><td class="n ${cl(s.avg)}">${sg(s.avg)}</td><td>${s.res.filter(Boolean).join(" ")}</td><td>${arrow(s.rank,n)}</td></tr>`}).join("")}</tbody></table></div>`;
+    return `<div class="scroll"><table><thead><tr><th>Place</th><th>Joueur</th><th class="n">Points</th><th class="n">Goal average</th><th>Résultats</th></tr></thead><tbody>${ord.map(i=>{const s=st[i];return `<tr><td><b>${place(s.rank)}</b></td><td><div class="who">${av(P(tb.pl[i]),"s")}<span>${esc(nm(tb.pl[i]))}</span></div></td><td class="n"><b>${s.pts}</b></td><td class="n ${cl(s.avg)}">${sg(s.avg)}</td><td>${s.res.filter(Boolean).join(" ")}</td></tr>`}).join("")}</tbody></table></div>`;
   };
-  return `<div class="card"><div class="row"><h2 style="flex:1 1 auto;margin:0">Table ${k+1}</h2><div><label for="ttr">Terrain n°</label><input id="ttr" data-ch="tterr" value="${esc(tb.terrain==null?"":tb.terrain)}"></div></div>
-<div class="gps" style="margin-top:8px">${tb.pl.map(id=>{const ab=tb.ab&&tb.ab[id];return `<div class="pl${ab?" absent":""}"><div class="who">${av(P(id),"s")}<span>${esc(nm(id))}</span></div><button class="btn sec sm${ab?" abs-on":""}" data-a="tabs" data-v="${id}" aria-pressed="${ab?"true":"false"}">Absent(e)</button></div>`}).join("")}</div></div>
-<div class="card"><h2>Fiche du match</h2><div class="chips">${chips}</div><div style="margin-top:14px">${abm(Math.min(ui.tm,md.length-1))?`<p class="warn">Ce match n’a pas lieu : un des deux joueurs est marqué absent(e). Choisissez un autre match. Si l’élève est revenu, touchez « Absent(e) » à côté de son nom pour le retirer.</p>`:vFiche(tb)}</div></div>
-<div class="card"><h2>Résumé du tournoi</h2><div class="scroll"><table><thead><tr><th>N°</th><th>Rencontre</th><th class="n">Score</th></tr></thead><tbody>${rows}</tbody></table></div>
-${rk(X.o,"Classement du tournoi")}
-<p class="hint">Victoire 3 points, égalité 1 point, défaite 0. À égalité de points, on compare le goal average (points marqués moins points encaissés). La tendance indique ↗ pour le premier, ↘ pour le dernier, ➡ pour les autres. Un match compte dans le classement dès qu’un observable est compté.</p></div>`;
+  return `<div class="card"><h2>Fiche du match</h2><div class="chips">${chips}</div><div style="margin-top:14px">${abm(Math.min(ui.tm,md.length-1))?`<p class="warn">Ce match n’a pas lieu : un des deux joueurs est marqué absent(e). Choisissez un autre match. Si l’élève est revenu, touchez « Absent(e) » à côté de son nom pour le retirer.</p>`:vFiche(tb)}</div></div>
+<div class="card"><h2>Classement de la table</h2>${rk(X.o,"")}
+<p class="hint">Victoire 3 points, égalité 1, défaite 0. À égalité, le goal average départage.</p></div>`;
 }
 function TR(){return S.tours&&S.tours[ui.tn]||null}
 function mig(){
@@ -1243,27 +1257,27 @@ function nextGroups(tour,kind){
 function vTournoi0(C){
   const T=TR(),pres=C.rows,nab=C.rows.filter(r=>ui.ab[r.id]).length,sz=tourSizes(pres.length,ui.ts);
   const desc=a=>{const c={};a.forEach(m=>{c[m]=(c[m]||0)+1});return Object.keys(c).sort((x,y)=>y-x).map(k=>`${c[k]} table${c[k]>1?"s":""} de ${k}`).join(", ")};
-  const crea=`<div class="card"><h2>${T?"Refaire les tables de ce tournoi":"Créer les tables du tournoi 1"}</h2><p class="hint">Les tables sont formées d’après le classement des Défis à cet instant : la table 1 réunit les mieux classés, la dernière table les moins bien classés. Elles restent ensuite figées, même si le classement des Défis change. Tous les élèves sont placés dans une table, même les absents du jour (${pres.length} élèves${nab?`, dont ${nab} marqué${nab>1?"s":""} absent${nab>1?"s":""}`:""}) : l’élève absent garde sa place à sa table. À son retour, touchez « Absent(e) » à côté de son nom pour la retirer. Pour marquer un absent avant de créer les tables, décochez-le dans l’onglet Groupements.</p>
+  const crea=`<div class="card"><h2>${T?"Refaire les tables de ce tournoi":"Créer les tables du tournoi 1"}</h2><p class="hint">Tables formées d’après le classement des Défis (${pres.length} élèves). Les absents du jour gardent leur place : touchez « Absent(e) » pour les marquer, puis pour les retirer à leur retour.</p>
 <label for="tsz">Taille des tables</label><select id="tsz" data-ch="tsz"><option value="4"${ui.ts==4?" selected":""}>Tables de 4 (quelques tables de 3 si besoin)</option><option value="3"${ui.ts==3?" selected":""}>Tables de 3 (quelques tables de 4 si besoin)</option></select>
 ${sz?`<p class="hint">${desc(sz)}.</p>`:`<p class="warn">Impossible de former des tables de 3 ou 4 avec ${pres.length} élèves.</p>`}
 <p><button class="btn${T?" sec":""}" data-a="tcreate"${sz?"":" disabled"}${T?' data-c="1"':""}>${T?"Refaire les tables (efface les fiches de ce tournoi)":"Créer les tables"}</button></p></div>`;
   if(!T)return MODE.on?`<div class="card"><p class="empty">Aucun tournoi n’est encore créé.</p></div>`:crea;
   if(!T.tables[ui.tt])ui.tt=0;
   const tb=T.tables[ui.tt],nT=S.tours.length;
-  const tours=`<div class="card"><h2>Tournois</h2><div class="chips">${S.tours.map((t,k)=>`<button class="btn sec sm${ui.tn==k?" on":""}" data-a="tsel" data-v="${k}">Tournoi ${k+1}</button>`).join("")}</div></div>`;
   const mv=(T.moves&&T.moves.length)||(T.notes&&T.notes.length)?`<div class="card"><h2>Changements de table</h2><p class="hint">Par rapport au tournoi précédent.${T.notes&&T.notes.length?` Aucun match n’avait été saisi ${T.notes.length>1?"aux tables":"à la table"} ${T.notes.map(x=>x+1).join(", ")} : ${T.notes.length>1?"leurs joueurs ont été classés":"ses joueurs ont été classés"} d’après leur ordre de départ.`:""}</p>${(T.moves||[]).slice().sort((a,b)=>a.to-b.to).map(x=>`<div class="who" style="margin:6px 0">${av(P(x.id),"s")}<span>${esc(nm(x.id))} : table ${x.from+1} vers table ${x.to+1} ${x.to<x.from?"↗":"↘"}</span></div>`).join("")}</div>`:"";
-  const tabs=`<div class="card"><h2>Tables du tournoi ${ui.tn+1}</h2><div class="chips">${T.tables.map((t,k)=>`<button class="btn sec sm${ui.tt==k?" on":""}" data-a="ttab" data-v="${k}">Table ${k+1}</button>`).join("")}</div></div>`;
+  const nDone=t=>{const md=MD(t.pl.length);let k=0;md.forEach((_,mi)=>{const m=t.m[mi];if(m&&m.o&&m.o.some(a=>(a||[]).some(x=>x>0)))k++});return k+"/"+md.length};
+  const tabs=`<div class="card"><div class="lb">Tournoi</div><div class="seg" role="group" aria-label="Choix du tournoi">${S.tours.map((t,k)=>`<button type="button" class="${ui.tn==k?"on":""}" data-a="tsel" data-v="${k}" aria-pressed="${ui.tn==k}">Tournoi ${k+1}</button>`).join("")}</div><div class="lb">Table</div><div class="tgrid" role="group" aria-label="Choix de la table du tournoi ${ui.tn+1}">${T.tables.map((t,k)=>`<button type="button" class="${ui.tt==k?"on":""}" data-a="ttab" data-v="${k}" aria-pressed="${ui.tt==k}" aria-label="Table ${k+1}, ${t.pl.length} joueurs, matchs ${nDone(t)}"><span class="tn">Table</span><b>${k+1}</b><small>${nDone(t)} matchs</small></button>`).join("")}</div>${tabHead(tb,ui.tt)}</div>`;
   const obsCard=`<details class="card"${ui.od?" open":""}><summary><b>Observables</b></summary><p class="hint">Ce que les joueurs comptent pendant un match (par exemple les coups droits gagnants ou les fautes). Cochez « Compte dans le score » pour qu’un observable entre dans le score observables. Un observable sans nom est masqué. Ces réglages valent pour tous les tournois.</p>${S.obs.map((o,i)=>`<div class="row"><div><label for="on${i}">Observable ${i+1}</label><input id="on${i}" data-ch="oname" data-i="${i}" value="${esc(o.n)}"></div><div><label for="ow${i}">Points par occurrence</label><input id="ow${i}" type="number" data-ch="ow" data-i="${i}" value="${o.w}"></div><label class="ck"><input type="checkbox" data-ch="ocount" data-i="${i}"${o.c?" checked":""}>Compte dans le score</label></div>`).join("")}</details>`;
-  const next=`<div class="card"><h2>Fin du tournoi</h2><p class="hint">Le bouton crée automatiquement le tournoi ${nT+1} à partir des résultats du tournoi ${nT} : le premier de chaque table monte d’une table et le dernier descend d’une table. Pour chaque table, le classement du tournoi (score observables) est utilisé. Un joueur absent, ou qui n’a joué aucun match, reste sur sa table.</p>
+  const next=`<div class="card"><p class="hint">Crée le tournoi ${nT+1} : le premier de chaque table monte, le dernier descend. Un absent reste à sa table.</p>
 <p><button class="btn" data-a="tnext" data-c="1">Fin du tournoi ${nT}</button> <button class="btn sec" data-a="tdel" data-c="1">Supprimer le tournoi ${ui.tn+1}</button></p></div>`;
   const sec=(k,t,b)=>{const op=!!ui.open[k];return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="${k}" aria-expanded="${op}">${t} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${b}</div>`:""}</div>`};
   const inT=new Set();T.tables.forEach(t=>t.pl.forEach(i=>inT.add(i)));
   const miss=MODE.on?[]:C.rows.filter(r=>!inT.has(r.id)),rk=id=>C.rows.findIndex(r=>r.id==id);
   const rkf=id=>C.rows.findIndex(r=>r.id==id),avg=t=>t.pl.reduce((a,id)=>a+rkf(id),0)/t.pl.length;
   const add=miss.length?`<div class="card"><h2>Joueur absent à ajouter</h2><p class="hint">Ces élèves ne sont dans aucune table du tournoi ${ui.tn+1}. Choisissez la table où l’élève doit jouer. Si cette table a déjà 4 joueurs, celui qui a fini 3ᵉ de son groupe au tournoi précédent descend d’une table (à défaut, le moins bien classé des Défis), et ainsi de suite jusqu’à la table de 3 : tout le monde reste à 4. Possible tant que les tables concernées n’ont aucun match saisi. La table conseillée est celle dont le niveau est le plus proche de son classement.</p>${miss.map(r=>{const opts=T.tables.map((t,k)=>({k,pl:tPlan(T,r.id,k,rkf,tPrev(ui.tn))})).filter(x=>x.pl);const best=opts.length?opts.reduce((a,b)=>Math.abs(avg(T.tables[a.k])-rkf(r.id))<=Math.abs(avg(T.tables[b.k])-rkf(r.id))?a:b).k:-1;return `<div style="margin:12px 0"><div class="who" style="gap:8px">${av(P(r.id),"s")}<b>${esc(nm(r.id))}</b></div><div class="chips" style="margin-top:6px">${opts.length?opts.map(x=>`<button class="btn sm${x.k==best?"":" sec"}" data-a="tadd" data-v="${r.id},${x.k}" data-c="1">Table ${x.k+1}${x.pl.n?` · ${x.pl.n} descente${x.pl.n>1?"s":""}`:""}${x.k==best?" (conseillée)":""}</button>`).join(""):`<span class="warn">Impossible : aucune table disponible (matchs déjà commencés ou pas de table de 3).</span>`}</div></div>`}).join("")}</div>`:"";
-  const main=sec("ttour","Tournoi "+(ui.tn+1)+" · tables et matchs",tours+add+mv+tabs+vTable(tb,ui.tt));
+  const main=sec("ttour","Tournois",tabs+add+mv+vTable(tb,ui.tt));
   if(MODE.on)return main;
-  return main+obsCard+sec("tnext","Fin du tournoi "+nT,next)+sec("tcrea","Refaire les tables",crea);
+  return main+sec("tnext","Fin du tournoi",next)+sec("tadm","Réglages du tournoi",obsCard+crea);
 }
 
 /* ===== Leçon 3 : Le service-cible (fiche élève) ===== */
@@ -1299,7 +1313,7 @@ function vLecon3(id){
 ${z?`<p style="margin:10px 0"><b>${z} zones à viser :</b></p>${zonesSvg(z)}<p class="hint">Gauche et droite sont vues depuis le côté du serveur, filet devant lui.</p>`:`<p class="hint">Choisissez votre table pour voir le nombre de zones : 4 zones aux tables 1 et 2, 3 zones aux tables 3 à 7, 2 zones aux tables 8 à 10.</p>`}
 ${[0,1,2].map(sr=>`<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${SR[sr]}</b><span style="font-size:18px;font-weight:700">${tot[sr].t} / 20</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${Array.from({length:10},(_,k)=>slot(sr,k)).join("")}</div></div>`).join("")}
 <div style="display:flex;flex-wrap:wrap;gap:10px"><div class="side" style="text-align:center;flex:1 1 150px"><div style="font-size:34px;font-weight:700">${all} / 60</div><div>Mon total</div></div><div class="side" style="text-align:center;flex:1 1 150px">${mk>=0?`<span style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${ML[mk][2]}"></span><div style="font-size:24px;font-weight:700">${ML[mk][0]}</div>`:`<span style="display:inline-block;width:34px;height:34px;border-radius:50%;border:4px solid #cfc8c8;box-sizing:border-box"></span><div style="font-size:18px;font-weight:700">Pas encore de médaille</div>`}<div class="hint">Bronze dès ${ML[0][1]} pts, argent dès ${ML[1][1]}, or dès ${ML[2][1]}</div></div></div>`;
-  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon3" aria-expanded="${op}">Leçon 3${nn?` · ${all} / 60${mk>=0?" · "+ML[mk][0].toLowerCase():""}`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
+  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon3" aria-expanded="${op}">Leçon 3 · Le service-cible${nn?` · ${all} / 60${mk>=0?" · "+ML[mk][0].toLowerCase():""}`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
 }
 
 /* ===== Leçon 5 : Entraîneur et smasheur fou ===== */
@@ -1323,7 +1337,7 @@ function vLecon5(id){
 <p class="hint">Chaque série compte sur 10 : <b>bronze dès ${L5ML[0][1]}/10, argent dès ${L5ML[1][1]}/10, or dès ${L5ML[2][1]}/10</b>. Ta médaille finale est la plus haute obtenue sur tes séries. Touche le score d’une série pour le noter, touche-le encore pour l’effacer.</p>
 ${[0,1,2,3,4].map(i=>{const v=st.v[i],m=med(v);return `<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Série ${i+1}</b><span style="font-weight:700">${v==null?"à noter":v+" / 10"}${m?` · <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${m[2]};vertical-align:-2px"></span> ${m[0]}`:""}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${Array.from({length:11},(_,n)=>`<button type="button" data-a="l5k" data-v="${i},${n}" aria-pressed="${v===n}" aria-label="Série ${i+1} : ${n} sur 10" style="min-width:48px;min-height:48px;padding:4px;font-weight:700;font-size:18px;border:2px solid #241c1d;border-radius:10px;cursor:pointer;color:${v===n?"#fff":"#241c1d"};background:${v===n?"#c8102e":"#fff"}">${n}</button>`).join("")}</div></div>`}).join("")}
 <div class="side" style="text-align:center">${mk>=0?`<span style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${L5ML[mk][2]}"></span><div style="font-size:24px;font-weight:700">${L5ML[mk][0]}</div><div class="hint">Meilleure série : ${st.best} / 10</div>`:`<span style="display:inline-block;width:34px;height:34px;border-radius:50%;border:4px solid #cfc8c8;box-sizing:border-box"></span><div style="font-size:18px;font-weight:700">Pas encore de médaille</div>`}</div>`;
-  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon5" aria-expanded="${op}">Leçon 5${st.n?` · meilleure série ${st.best} / 10${mk>=0?" · "+L5ML[mk][0].toLowerCase():""}`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
+  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon5" aria-expanded="${op}">Leçon 5 · Entraîneur et smasheur fou${st.n?` · meilleure série ${st.best} / 10${mk>=0?" · "+L5ML[mk][0].toLowerCase():""}`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
 }
 
 /* ===== Leçon 4 : Jouer dans la latéralité, le Boss des côtés ===== */
@@ -1419,7 +1433,7 @@ function vLecon4(id){
 <div class="sides" style="margin:10px 0;display:flex;flex-wrap:wrap;gap:10px"><div class="side" style="text-align:center;flex:1 1 130px"><div style="font-size:34px;font-weight:700">${x.a}</div><div>Balles à 10 points</div></div><div class="side" style="text-align:center;flex:1 1 130px"><div style="font-size:34px;font-weight:700">${x.pb}</div><div>Points de boss</div></div><div class="side" style="text-align:center;flex:1 1 130px"><div style="font-size:34px;font-weight:700">${x.pp}</div><div>Points prétendant</div></div><div class="side" style="text-align:center;flex:1 1 130px"><div style="font-size:34px;font-weight:700">${x.tot}</div><div>Total</div></div></div>
 <p>${x.nb?`Rang de boss dans la poule : <b>${rk}${rk==1?"er":"e"}</b> sur ${R.length}.`:"Pas encore de match de boss joué."}</p>
 <div class="scroll"><table><thead><tr><th>Match</th><th class="n">Balles à 10</th><th class="n">Points à 1</th><th class="n">Points</th></tr></thead><tbody>${bm.map(({mi,m})=>`<tr><td>Match ${mi+1} (boss)</td><td class="n">${m.a}</td><td class="n">${m.b}</td><td class="n"><b>${10*m.a+m.b}</b>${m.p>=5?" · détrôné":10*m.a+m.b>=100?" · gagne !":""}</td></tr>`).join("")}</tbody></table></div>`;
-  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon4" aria-expanded="${op}">Leçon 4${started?` · ${x.tot} pts`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
+  return `<div style="margin:14px 0"><button type="button" class="btn sec${op?" on":""}" data-a="tog" data-v="lecon4" aria-expanded="${op}">Leçon 4 · Le Boss des côtés : mes points${started?` · ${x.tot} pts`:""} ${op?"▲":"▼"}</button>${op?`<div style="margin-top:6px">${body}</div>`:""}</div>`;
 }
 /* ===== Leçon 3 : Jeu des 1000 points (Tournoi) ===== */
 const L3P=[0,10,100,1000],L3M=n=>n==3?[[0,1],[0,2],[1,2]]:[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
@@ -1728,10 +1742,47 @@ function render(){
   if(MODE.on&&!AL.includes(ui.tab))ui.tab="tournoi";
   $("#ti").readOnly=MODE.on;
   $("#ft").innerHTML="© "+new Date().getFullYear()+" Sylvain Paillat. Tous droits réservés."+(LINK?`<div style="margin-top:8px"><small>${netMsg?esc(netMsg):(synced?"Synchronisé à "+synced.toLocaleTimeString("fr-FR"):"Connexion à la classe…")}</small></div>${S.cch&&!ui.cv?`<div style="margin-top:6px"><button type="button" class="btn sec sm" data-a="consopen">Consultation</button></div>`:""}`:MODE.on?`<div style="margin-top:8px"><button class="btn sec sm" data-a="unl">Accès enseignant</button>${ui.unl?` <input id="mpin2" type="password" placeholder="Code" style="width:110px;display:inline-block"> <button class="btn sm" data-a="modeoff">Valider</button>`:""}${ui.mmsg?`<div class="warn">${esc(ui.mmsg)}</div>`:""}</div>`:"");
-  $("#nav").innerHTML=(MODE.on?TABS.filter(t=>AL.includes(t[0])):TABS).map(t=>`<button class="${ui.tab==t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  const RG=[["joueurs","Joueurs"],["bareme","Barème et règles"],["archives","Archives et sauvegarde"]],inRG=RG.some(t=>t[0]==ui.tab);
+  if(inRG)ui.rg=ui.tab;
+  $("#nav").innerHTML=(MODE.on?TABS.filter(t=>AL.includes(t[0])):TABS.filter(t=>!RG.some(r=>r[0]==t[0])).flatMap(t=>t[0]=="groupes"?[t,["reglages","Réglages"]]:[t])).map(t=>t[0]=="reglages"?`<button class="${inRG?"on":""}" data-a="tab" data-v="${ui.rg||"joueurs"}">${t[1]}</button>`:`<button class="${ui.tab==t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${t[1]}</button>`).join("");
+  const rgBar=inRG&&!MODE.on?`<div class="card"><div class="lb">Réglages</div><div class="seg" role="group" aria-label="Réglages">${RG.map(t=>`<button type="button" class="${ui.tab==t[0]?"on":""}" data-a="tab" data-v="${t[0]}" aria-pressed="${ui.tab==t[0]}">${t[1]}</button>`).join("")}</div></div>`:"";
   const pre=LINK&&ui.cv?`<div class="card" style="border:2px solid #c8102e"><b>Consultation (lecture seule)</b> · les noms sont abrégés. <button type="button" class="btn sec sm" data-a="consexit">Quitter la consultation</button></div>`:LINK&&ui.co?`<div class="card"><h2>Consultation</h2><label for="cc">Code de consultation</label><input id="cc" type="password" autocomplete="off" autocapitalize="off"><p class="warn" role="status">${esc(ui.cerr||"")}</p><p><button type="button" class="btn" data-a="consgo">Ouvrir</button> <button type="button" class="btn sec" data-a="consexit">Annuler</button></p></div>`:"";
-  $("#app").innerHTML=pre+(ui.tab=="matchs"?`<div class="card"><h2>Tous les matchs (${C.log.length})</h2>${tblMatches(C.log,true)}<p class="hint">Supprimer un match recalcule le classement en rejouant les matchs suivants.</p></div>`
-    :ui.tab=="tour"?vTournoi(C):ui.tab=="lecons"?vLecons(C):ui.tab=="joueur"?vJoueur(C):ui.tab=="groupes"?vGroupes(C):ui.tab=="joueurs"?vJoueurs(C):ui.tab=="bareme"?vBareme():ui.tab=="recap"?vRecap(C):ui.tab=="archives"?vArch():ui.tab=="classe"?vClasse():vTour(C));
+  $("#app").innerHTML=pre+rgBar+(ui.tab=="matchs"?`<div class="card"><h2>Tous les matchs (${C.log.length})</h2>${tblMatches(C.log,true)}<p class="hint">Supprimer un match recalcule le classement en rejouant les matchs suivants.</p></div>`
+    :ui.tab=="tour"?vTournoi(C):ui.tab=="lecons"?vLecons(C):ui.tab=="joueur"?vJoueur(C):ui.tab=="groupes"?vGroupes(C):ui.tab=="joueurs"?vJoueurs(C):ui.tab=="bareme"?vBareme():ui.tab=="recap"?vRecap(C):ui.tab=="fiches"?vFiches():ui.tab=="archives"?vArch():ui.tab=="classe"?vClasse():vTour(C));
+}
+
+
+/* ===== Fiches A3 : partage des fiches PDF (fichier fiches-a3.js, chargé à la demande) ===== */
+let a3Ld=0;
+function a3Load(){
+  if(window.A3F||a3Ld)return;a3Ld=1;
+  const sc=document.createElement("script");sc.src="fiches-a3.js?v="+encodeURIComponent(BUILD);
+  sc.onload=()=>{a3Ld=0;if(ui.tab=="fiches")render()};
+  sc.onerror=()=>{a3Ld=2;if(ui.tab=="fiches")render()};
+  document.head.appendChild(sc);
+}
+function a3File(it){
+  const bin=atob(it.pdf),u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new File([u],it.f,{type:"application/pdf"});
+}
+function a3Share(id){
+  const D=window.A3F;if(!D)return;
+  const it=id=="all"?D.all:D.items.find(x=>x.id==id);if(!it)return;
+  const f=a3File(it),t=it.t||"Fiches des leçons (A3)";
+  const dl=()=>{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=it.f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);ui.a3m="Fichier téléchargé : "+it.f+".";render()};
+  if(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){
+    navigator.share({files:[f],title:t}).then(()=>{ui.a3m="Fiche partagée.";render()}).catch(e=>{if(e&&e.name=="AbortError")return;dl()});
+  }else dl();
+}
+function vFiches(){
+  a3Load();
+  const D=window.A3F;
+  let body;
+  if(!D)body=a3Ld==2?`<p class="warn">Les fiches ne sont pas disponibles : le fichier <b>fiches-a3.js</b> doit être placé au même endroit que index.html (sur GitHub Pages).</p>`:`<p class="empty">Chargement des fiches…</p>`;
+  else body=`<p><button type="button" class="btn" data-a="a3s" data-v="all">Envoyer toutes les fiches (${D.items.reduce((n,x)=>n+x.n,0)} pages A3)</button></p>
+<div class="a3g">${D.items.map(x=>`<button type="button" class="a3c" data-a="a3s" data-v="${x.id}" aria-label="Envoyer : ${esc(x.t)}"><img src="${x.img}" alt=""><span><b>${esc(x.t)}</b><small>${x.n} page${x.n>1?"s":""} A3 · envoyer</small></span></button>`).join("")}</div>`;
+  return `<div class="card"><h2>Fiches A3 pour le tableau</h2><p class="hint">Touche « Envoyer » ou une fiche : le menu de partage de l’iPad s’ouvre. Choisis Mail, puis envoie-la à ton adresse pour l’imprimer en A3. Sur un ordinateur, le fichier PDF est téléchargé.</p>${ui.a3m?`<p role="status" style="font-weight:700;color:var(--pos)">${esc(ui.a3m)}</p>`:""}${body}</div>`;
 }
 
 function act(a,v){
@@ -1753,6 +1804,7 @@ function act(a,v){
   if(a=="pbprint"){window.print();return}
   if(a!="rec")ui.flash="";
   const C=compute(),TB=TR()&&TR().tables[ui.tt];
+  if(a=="a3s"){a3Share(v);return}
   if(a=="tab"){ui.tab=v;try{location.hash=v}catch(e){}}
   else if(a=="ttab"){ui.tt=+v;ui.tm=0}
   else if(a=="tmat")ui.tm=+v;
@@ -1938,7 +1990,7 @@ document.addEventListener("change",e=>{
   else if(k=="title")S.title=t.value.trim()||"Tennis de table 4ème";
   save();render();
 });
-const BUILD="20261210-1132";let HOSTED=true;
+const BUILD="20261210-1529";let HOSTED=true;
 async function chkUpdate(){
   if(!HOSTED||location.protocol!="https:")return;
   try{
