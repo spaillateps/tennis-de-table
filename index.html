@@ -280,7 +280,7 @@ try{const j=localStorage.getItem(KEY);if(j)S=JSON.parse(j)}catch(e){}
 const MK="atp-mode-v1";let MODE={on:false,pin:""};
 try{const m=JSON.parse(localStorage.getItem(MK));if(m&&m.on)MODE=m}catch(e){}
 const saveMode=()=>{try{localStorage.setItem(MK,JSON.stringify(MODE))}catch(e){}};
-const STUT=["tournoi","tour","lecons","joueur"],CONS=["tournoi","tour","lecons","matchs","joueur","recap"],STUA=["tab","med","mbadd","mbchrono","rec","tsel","ttab","tmat","toc","tsc","tscx","tabs","tog","unl","modeoff","l3s","l3p","l3k","l5k","l8d","l8k","l7o","l7s","l7v","l7c","l7x","l4d","l4p","consopen","consexit","consgo"],STUC=["w","l","d","pj","st","l7a","tscore","tterr","medsig","l3t"];
+const STUT=["tournoi","tour","lecons","joueur"],CONS=["tournoi","tour","lecons","joueur","recap"],STUA=["tab","med","mbadd","mbchrono","rec","tsel","ttab","tmat","toc","tsc","tscx","tabs","tog","unl","modeoff","l3s","l3p","l3k","l5k","l8d","l8k","l7o","l7s","l7v","l7c","l7x","l4d","l4p","consopen","consexit","consgo"],STUC=["w","l","d","pj","st","l7a","tscore","tterr","medsig","l3t"];
 const QS=new URLSearchParams(location.search),LINK=QS.has("eleve"),DBURL=(QS.get("db")||"").replace(/\/+$/,"");
 let SY={url:"",secret:""};try{const y=JSON.parse(localStorage.getItem("atp-sync-v1"));if(y&&y.url)SY=y}catch(e){}
 if(LINK){S={title:"Tennis de table 4ème",players:[],matches:[],bar:DEF(),arch:[],nid:100,tours:[]};MODE={on:true,pin:"",link:true}}
@@ -291,7 +291,7 @@ const sg=n=>(n>0?"+":n<0?"−":"")+Math.abs(n);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s);
 const P=id=>S.players.find(p=>p.id==id);
-const TABS=[["tournoi","Défis"],["tour","Tournois"],["lecons","Leçons"],["matchs","Matchs"],["joueur","Fiches élèves"],["groupes","Groupements"],["joueurs","Joueurs"],["bareme","Barème et règles"],["recap","Récap leçons"],["fiches","Fiches A3"],["archives","Archives et sauvegarde"],["classe","Changer la classe"]];
+const TABS=[["tournoi","Défis"],["tour","Tournois"],["lecons","Leçons"],["joueur","Fiches élèves"],["groupes","Groupements"],["joueurs","Joueurs"],["bareme","Barème et règles"],["recap","Récap leçons"],["fiches","Fiches A3"],["archives","Archives et sauvegarde"],["classe","Changer la classe"]];
 let ui={tab:TABS.some(t=>"#"+t[0]==location.hash)?location.hash.slice(1):"tournoi",w:"",l:"",date:today(),open:{},pj:"",ab:{},gs:3,gd:false,tt:0,tm:0,ts:4,od:false,tn:0,tk:"c",imp:{rows:[],msg:"",busy:false,cls:"",init:100,sw:true}};
 
 const barFor=d=>{let r=S.bar[0];for(const b of S.bar)if(d>=b[0])r=b;return r};
@@ -1990,7 +1990,7 @@ document.addEventListener("change",e=>{
   else if(k=="title")S.title=t.value.trim()||"Tennis de table 4ème";
   save();render();
 });
-const BUILD="20261210-1529";let HOSTED=true;
+const BUILD="20261210-1535";let HOSTED=true;
 async function chkUpdate(){
   if(!HOSTED||location.protocol!="https:")return;
   try{
